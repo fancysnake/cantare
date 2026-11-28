@@ -11,13 +11,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { stdout } from 'node:process';
 
-import { layers } from './oxlint.config.ts';
+import { LAYERS, layers } from './oxlint.config.ts';
+import manifest from './package.json' with { type: 'json' };
 
 const OXLINT = join(import.meta.dirname, 'node_modules/.bin/oxlint');
 
 /** [importing file, import line, banned] */
 const CASES: [string, string, boolean][] = [
-  ['src/lib/pacts/a.ts', "import './b';", false],
+  ['src/lib/pacts/a.ts', "import './b';", true],
   ['src/lib/pacts/a.ts', "import '#pacts/b';", false],
   ['src/lib/pacts/a.ts', "import 'astro/zod';", false],
   ['src/lib/pacts/a.ts', "import '#specs/a';", true],
@@ -34,14 +35,13 @@ const CASES: [string, string, boolean][] = [
   ['src/lib/pacts/a.ts', "import '@astrojs/mdx';", true],
   ['src/lib/pacts/a.ts', "import 'astro-pagefind';", true],
   ['src/lib/pacts/a.ts', "await import('node:fs');", true],
-  ['src/lib/specs/a.ts', "import './b';", false],
+  ['src/lib/specs/a.ts', "import './b';", true],
   ['src/lib/specs/a.ts', "import '#pacts/a';", true],
   ['src/lib/specs/a.ts', "import 'path';", true],
-  ['src/lib/mills/a.ts', "import './b';", false],
-  ['src/lib/mills/a.ts', "import './sub/b';", false],
+  ['src/lib/mills/a.ts', "import './b';", true],
+  ['src/lib/mills/a.ts', "import './sub/b';", true],
   ['src/lib/mills/a.ts', "import '#mills/b';", false],
   ['src/lib/mills/a.ts', "import '#pacts/a';", false],
-  ['src/lib/mills/a.ts', "import '#pacts/a.js';", false],
   ['src/lib/mills/a.ts', "import '#specs/a';", false],
   ['src/lib/mills/a.ts', "import '#linksmith';", false],
   ['src/lib/mills/a.ts', "import '#links/a';", true],
@@ -55,6 +55,8 @@ const CASES: [string, string, boolean][] = [
   ['src/lib/mills/a.ts', "import './../links/a';", true],
   ['src/lib/mills/a.ts', "import './x/../../links/a';", true],
   ['src/lib/mills/a.ts', "import '..';", true],
+  ['src/lib/mills/a.ts', "import '.';", true],
+  ['src/lib/mills/a.ts', "import '#mills/../links/a';", true],
   ['src/lib/mills/a.check.ts', "import '#links/a';", false],
   ['src/lib/mills/a.check.ts', "import '../links/a';", false],
   ['src/lib/links/a.ts', "import '#pacts/a';", false],
@@ -62,18 +64,18 @@ const CASES: [string, string, boolean][] = [
   ['src/lib/links/a.ts', "import '#specs/a';", true],
   ['src/lib/links/a.ts', "import '#mills/a';", true],
   ['src/lib/links/a.ts', "import '#inits/a';", true],
-  ['src/lib/links/sub/a.ts', "import './b';", false],
+  ['src/lib/links/sub/a.ts', "import './b';", true],
   ['src/lib/links/sub/a.ts', "import '#links/b';", false],
   ['src/lib/links/sub/a.ts', "import '#pacts/a';", false],
   ['src/lib/links/sub/a.ts', "import '../b';", true],
   ['src/lib/links/sub/a.ts', "import '../../pacts/a';", true],
   ['src/lib/links/sub/a.ts', "import '../../../pages/p';", true],
   ['src/lib/links/sub/a.ts', "import '#mills/a';", true],
-  ['src/lib/links/sub/deep/a.ts', "import './b';", false],
+  ['src/lib/links/sub/deep/a.ts', "import './b';", true],
   ['src/lib/links/sub/deep/a.ts', "import '#pacts/a';", false],
   ['src/lib/links/sub/deep/a.ts', "import '#mills/a';", true],
   ['src/lib/links/sub/deep/a.ts', "import '../../../mills/a';", true],
-  ['src/lib/inits/a.ts', "import './b';", false],
+  ['src/lib/inits/a.ts', "import './b';", true],
   ['src/lib/inits/a.ts', "import '#pacts/a';", false],
   ['src/lib/inits/a.ts', "import '#mills/a';", false],
   ['src/lib/inits/a.ts', "import '#links/sub/a';", false],
@@ -127,6 +129,14 @@ const CASES: [string, string, boolean][] = [
   ['astro.config.mjs', "import './src/lib/flat';", true],
   ['astro.config.mjs', "import '#inits/a';", true],
 ];
+
+// A layer missing from LAYERS has an alias that no rule bans.
+assert.deepEqual(
+  manifest.imports,
+  Object.fromEntries(
+    Object.keys(LAYERS).map((layer) => [`#${layer}/*`, `./src/lib/${layer}/*.ts`]),
+  ),
+);
 
 // Case n of a file sits on line n + 1 of it.
 const byFile = Map.groupBy(CASES, ([file]) => file);

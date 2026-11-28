@@ -4,9 +4,8 @@
  */
 import type { DiagramData } from '#pacts/chord';
 
+import { t } from '#inits/site';
 import { chordDiagramFor } from '#mills/chord-diagram';
-
-import { t } from './site';
 
 export { isTrailing, parseSong, renderSong, renderTransposed } from '#mills/song';
 

@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { stdout } from 'node:process';
 
-import { extractMeta, parseSong, renderSong, songMeta } from './song.ts';
+import { extractMeta, parseSong, renderSong, songMeta } from '#mills/song';
 
 /** The plain text of each `.word` span, chords stripped. */
 function words(source: string): string[] {

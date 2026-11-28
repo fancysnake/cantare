@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 
-import { songbooksSchema } from './songbook.ts';
+import { songbooksSchema } from '#pacts/songbook';
 
 const colors = z.record(z.string(), z.string());
 

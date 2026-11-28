@@ -1,8 +1,8 @@
 import { z } from 'astro/zod';
 
-import type { SongMeta } from './song.ts';
+import type { SongMeta } from '#pacts/song';
 
-import { slugify } from './slug.ts';
+import { slugify } from '#pacts/slug';
 
 export const FACET_KEYS = ['tags', 'artists', 'albums', 'languages'] as const;
 

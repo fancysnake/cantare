@@ -5,7 +5,7 @@
  */
 import type { ChordPosition, DiagramData } from '#pacts/chord';
 
-import { chordKey } from './chord-lookup';
+import { chordKey } from '#mills/chord-lookup';
 
 const STRINGS = 6;
 const FRETS = 4;

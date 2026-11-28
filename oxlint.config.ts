@@ -7,12 +7,12 @@ import { defineConfig } from 'oxlint';
 // src/lib/, imported through its `#<layer>/*` alias from package.json; gates
 // sit where the framework puts them.
 // oxlint sees an import as text, not as a resolved path, so a rule bans the
-// alias of each layer the importer may not use, and the relative paths that
-// would reach a layer without its alias.
+// alias of each layer the importer may not use, every relative path under
+// src/lib/, and the relative paths from a gate into src/lib/.
 // Its regex engine has no lookahead and skips such a pattern without an error.
 
 /** Each layer and the layers it may import besides itself. */
-const LAYERS: Record<string, string[]> = {
+export const LAYERS: Record<string, string[]> = {
   pacts: [],
   specs: [],
   mills: ['pacts', 'specs'],
@@ -58,15 +58,17 @@ const EDGES: Pattern = {
   regex: '(^|/)astro\\.config(\\.mjs)?$',
   message: 'Nothing imports edges.',
 };
-// A `..` step is the one way a relative path leaves a layer folder.
-const PARENT: Pattern = {
-  regex: '(^|/)\\.\\.(/|$)',
-  message: 'Under src/lib/, import another folder through its # alias.',
+// One spelling per module. A `..` step inside an alias would leave its layer.
+const RELATIVE: Pattern = {
+  regex: '^\\.|/\\.\\.(/|$)',
+  message: 'Under src/lib/, import through a # alias.',
 };
 
-/** Bans the aliases of the `banned` layers. */
-const aliases = (banned: string[], message: string): Pattern[] =>
-  banned.length ? [{ regex: `^#(${banned.join('|')})(/|$)`, message }] : [];
+/** Bans the alias of each layer not in `allowed`. */
+const aliasesExcept = (allowed: string[], message: string): Pattern[] => {
+  const banned = Object.keys(LAYERS).filter((layer) => !allowed.includes(layer));
+  return banned.length ? [{ regex: `^#(${banned.join('|')})(/|$)`, message }] : [];
+};
 
 const restrict = (files: string[], patterns: Pattern[], paths: Path[] = []): OxlintOverride => ({
   files,
@@ -75,13 +77,12 @@ const restrict = (files: string[], patterns: Pattern[], paths: Path[] = []): Oxl
 
 // When two overrides match a file, the later one replaces the rule.
 const layerOverrides = Object.entries(LAYERS).map(([name, others]) => {
-  const banned = Object.keys(LAYERS).filter((layer) => layer !== name && !others.includes(layer));
   const message = others.length
     ? `${name} imports ${others.join(' and ')} only.`
     : `${name} imports no other project code.`;
   return restrict(
     [`src/lib/${name}/**`],
-    [PARENT, ...aliases(banned, message), ...(PURE.has(name) ? FRAMEWORK : [])],
+    [RELATIVE, ...aliasesExcept([name, ...others], message), ...(PURE.has(name) ? FRAMEWORK : [])],
   );
 });
 
@@ -148,7 +149,7 @@ export const layers: { rules: DummyRuleMap; overrides: OxlintOverride[] } = {
     restrict(
       GATES,
       [
-        ...aliases(['specs', 'mills', 'links'], GATES_MESSAGE),
+        ...aliasesExcept(['pacts', 'inits'], GATES_MESSAGE),
         // A gate imports another gate by a relative path; src/lib/ only by an alias.
         { regex: '^\\.{1,2}/(.*/)?lib(/|$)', message: GATES_MESSAGE },
       ],
