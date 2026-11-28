@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 
-import { siteConfigSchema, type SiteConfig } from '../pacts/site.ts';
+import { siteConfigSchema, type SiteConfig } from '#pacts/site';
 
 /** Validate the site config; a mistake fails the build rather than rendering `undefined` or matching no songs. */
 export function parseSiteConfig(config: unknown): SiteConfig {

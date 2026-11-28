@@ -10,7 +10,7 @@ import {
   type ChordPosition,
   type ChordRoot,
   type DiagramData,
-} from '../../pacts/chord';
+} from '#pacts/chord';
 
 /** The part of a `@tombatossals/chords-db` instrument file that diagrams read. */
 interface ChordsDb {

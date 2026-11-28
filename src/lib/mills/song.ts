@@ -8,7 +8,7 @@ import {
   type Song,
 } from 'chordsheetjs';
 
-import type { SongFile, SongMeta, SongUrl } from '../pacts/song.ts';
+import type { SongFile, SongMeta, SongUrl } from '#pacts/song';
 
 const GRID_OPEN = /^\s*\{\s*(?:start_of_grid|sog)\b/i;
 const GRID_CLOSE = /^\s*\{\s*(?:end_of_grid|eog)\b/i;

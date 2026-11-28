@@ -3,15 +3,16 @@ import type { DummyRuleMap, OxlintOverride } from 'oxlint';
 import { builtinModules } from 'node:module';
 import { defineConfig } from 'oxlint';
 
-// GLIMPSE layers (https://glimpse.fancysnake.dev/). A layer is declared by
-// path: pacts, specs, mills, links and inits under src/lib/, gates where the
-// framework puts them.
+// GLIMPSE layers (https://glimpse.fancysnake.dev/). A layer is a folder of
+// src/lib/, imported through its `#<layer>/*` alias from package.json; gates
+// sit where the framework puts them.
 // oxlint sees an import as text, not as a resolved path, so a rule bans the
-// `../` steps that leave the layer and re-allows the layers it may import.
+// alias of each layer the importer may not use, every relative path under
+// src/lib/, and the relative paths from a gate into src/lib/.
 // Its regex engine has no lookahead and skips such a pattern without an error.
 
 /** Each layer and the layers it may import besides itself. */
-const LAYERS: Record<string, string[]> = {
+export const LAYERS: Record<string, string[]> = {
   pacts: [],
   specs: [],
   mills: ['pacts', 'specs'],
@@ -20,18 +21,14 @@ const LAYERS: Record<string, string[]> = {
 };
 /** Layers that run without the framework and Node. */
 const PURE = new Set(['pacts', 'specs', 'mills']);
-/** Each folder of gates, with the path from a file in it to src/lib/. */
-const GATES: [files: string, up: string][] = [
-  ['src/content.config.ts', './lib/'],
-  ['src/pages/*', '../lib/'],
-  ['src/pages/*/*', '../../lib/'],
-  ['src/layouts/*', '../lib/'],
-  ['src/components/*', '../lib/'],
-  ['bin/*', '../src/lib/'],
+const GATES = [
+  'src/content.config.ts',
+  'src/pages/**',
+  'src/layouts/**',
+  'src/components/**',
+  'bin/**',
 ];
-/** Every gate folder, for the depth guard. */
-const GATE_ROOTS = ['src/pages/**', 'src/layouts/**', 'src/components/**', 'bin/**'];
-const GATES_MESSAGE = 'Gates import pacts and inits only.';
+const GATES_MESSAGE = 'Gates import pacts and inits only, through their aliases.';
 const GATE_PATHS: Path[] = [
   {
     name: 'astro:content',
@@ -61,60 +58,32 @@ const EDGES: Pattern = {
   regex: '(^|/)astro\\.config(\\.mjs)?$',
   message: 'Nothing imports edges.',
 };
-// A `./` before a `../`, or a `../` right after a folder name, would slip past
-// the groups below.
-const DETOUR: Pattern = {
-  regex: '^\\./\\.{1,2}/|/\\./|[^./]/\\.\\./',
-  message: 'Write a relative import as its shortest path.',
+// One spelling per module. A `..` step inside an alias would leave its layer.
+const RELATIVE: Pattern = {
+  regex: '^\\.|/\\.\\.(/|$)',
+  message: 'Under src/lib/, import through a # alias.',
+};
+
+/** Bans the alias of each layer not in `allowed`. */
+const aliasesExcept = (allowed: string[], message: string): Pattern[] => {
+  const banned = Object.keys(LAYERS).filter((layer) => !allowed.includes(layer));
+  return banned.length ? [{ regex: `^#(${banned.join('|')})(/|$)`, message }] : [];
 };
 
 const restrict = (files: string[], patterns: Pattern[], paths: Path[] = []): OxlintOverride => ({
   files,
-  rules: {
-    'no-restricted-imports': ['error', { paths, patterns: [...patterns, DETOUR, EDGES] }],
-  },
-});
-
-/**
- * Bans every import that reaches src/lib/ or above, but for the `allowed`
- * layers. `up` is the path from the importing file to src/lib/.
- */
-const leaving = (allowed: string[], up: string, message: string): Pattern => ({
-  group: [
-    `${up}**`,
-    ...(up === './' ? ['../**'] : []),
-    ...allowed.flatMap((layer) => [`!${up}${layer}`, `!${up}${layer}.*`, `!${up}${layer}/**`]),
-    // A `!` glob exempts the import from every pattern, so a detour through
-    // an allowed layer is banned again here: the last glob that matches wins.
-    `${up}*/**/../**`,
-    `${up}*/**/./**`,
-  ],
-  message,
+  rules: { 'no-restricted-imports': ['error', { paths, patterns: [...patterns, EDGES] }] },
 });
 
 // When two overrides match a file, the later one replaces the rule.
-const layerOverrides = Object.entries(LAYERS).flatMap(([name, others]) => {
-  const pure = PURE.has(name) ? FRAMEWORK : [];
-  const allowed = [name, ...others];
+const layerOverrides = Object.entries(LAYERS).map(([name, others]) => {
   const message = others.length
     ? `${name} imports ${others.join(' and ')} only.`
     : `${name} imports no other project code.`;
-  return [
-    restrict(
-      [`src/lib/${name}/**`],
-      [
-        {
-          group: ['../**'],
-          message: `${name} is checked two folders deep; nest no deeper, or extend the layer rules.`,
-        },
-        ...pure,
-      ],
-    ),
-    // The module shape sits in src/lib/ itself, so its siblings are the other layers.
-    restrict([`src/lib/${name}.ts`], [leaving(others, './', message), ...pure]),
-    restrict([`src/lib/${name}/*`], [leaving(allowed, '../', message), ...pure]),
-    restrict([`src/lib/${name}/*/*`], [leaving(allowed, '../../', message), ...pure]),
-  ];
+  return restrict(
+    [`src/lib/${name}/**`],
+    [RELATIVE, ...aliasesExcept([name, ...others], message), ...(PURE.has(name) ? FRAMEWORK : [])],
+  );
 });
 
 /**
@@ -175,39 +144,20 @@ export const layers: { rules: DummyRuleMap; overrides: OxlintOverride[] } = {
   rules: { 'no-restricted-imports': ['error', { patterns: [EDGES] }] },
   overrides: [
     ...layerOverrides,
-    // A gate nested deeper than GATES covers may import nothing upward.
-    ...GATE_ROOTS.map((files) =>
-      restrict(
-        [files],
-        [
-          {
-            group: ['../**'],
-            message: 'Gates are checked two folders deep; nest no deeper, or extend GATES.',
-          },
-        ],
-        GATE_PATHS,
-      ),
-    ),
     // Exemption: gates import inits. A static build has no seam that hands
     // `getStaticPaths` or a browser script its services, so they import them.
-    ...GATES.map(([files, up]) =>
-      restrict(
-        [files],
-        [
-          leaving(['pacts', 'inits'], up, GATES_MESSAGE),
-          // The groups see only paths under `up`; this also catches a path that
-          // reaches src/lib/ from elsewhere, such as `../../src/lib/mills/a`.
-          {
-            regex: '^\\.{1,2}/(.*/)?lib/(mills|links|specs)(\\.[jt]s)?(/|$)',
-            message: GATES_MESSAGE,
-          },
-        ],
-        GATE_PATHS,
-      ),
+    restrict(
+      GATES,
+      [
+        ...aliasesExcept(['pacts', 'inits'], GATES_MESSAGE),
+        // A gate imports another gate by a relative path; src/lib/ only by an alias.
+        { regex: '^\\.{1,2}/(.*/)?lib(/|$)', message: GATES_MESSAGE },
+      ],
+      GATE_PATHS,
     ),
     restrict(
       ['astro.config.mjs'],
-      [{ regex: '^\\.{1,2}/(.*/)?(src|bin)(/|$)', message: 'edges imports no project code.' }],
+      [{ regex: '^(#|\\.{1,2}/(.*/)?(src|bin)(/|$))', message: 'edges imports no project code.' }],
     ),
     // Checks sit next to the code they assert and may import across layers.
     { files: ['**/*.check.ts'], rules: { 'no-restricted-imports': 'off' } },

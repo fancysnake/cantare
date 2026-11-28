@@ -1,10 +1,10 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 
-import type { RandomLink } from '../lib/pacts/song';
+import type { RandomLink } from '#pacts/song';
 
-import { routes } from '../lib/inits/pages';
-import { t } from '../lib/inits/site';
+import { routes } from '#inits/pages';
+import { t } from '#inits/site';
 
 interface Props {
   songs: CollectionEntry<'songs'>[];
@@ -29,7 +29,7 @@ const songbooks = [...new Set(songs.flatMap((song) => song.data.songbooks))].joi
 </button>
 
 <script>
-  import type { RandomLink } from '../lib/pacts/song';
+  import type { RandomLink } from '#pacts/song';
 
   document.querySelectorAll<HTMLButtonElement>('button.random-pick').forEach((button) => {
     button.hidden = false;

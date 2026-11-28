@@ -6,9 +6,9 @@
 import assert from 'node:assert/strict';
 import { stdout } from 'node:process';
 
-import { OTHER, type SongbookFields } from '../pacts/songbook.ts';
-import { parseSiteConfig } from './config.ts';
-import { facetValues, songbookMatchers, songbookOptions, songbooksOf } from './songbook.ts';
+import { parseSiteConfig } from '#mills/config';
+import { facetValues, songbookMatchers, songbookOptions, songbooksOf } from '#mills/songbook';
+import { OTHER, type SongbookFields } from '#pacts/songbook';
 
 const books = songbookMatchers([
   { name: 'Campfire', tags: ['folk', 'Shanty'] },

@@ -1,4 +1,4 @@
-import { diagramKey, type ChordRoot } from '../pacts/chord';
+import { diagramKey, type ChordRoot } from '#pacts/chord';
 
 /* The other spelling of each root that has no ChordRoot of its own. */
 const ENHARMONIC: Record<string, ChordRoot> = {

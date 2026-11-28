@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { stdout } from 'node:process';
 
-import { parseSiteConfig } from './config.ts';
+import { parseSiteConfig } from '#mills/config';
 
 const site = { name: 'Site', description: 'Songs', url: 'https://example.org', locale: 'en' };
 

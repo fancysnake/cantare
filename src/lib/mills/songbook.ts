@@ -1,11 +1,11 @@
-import { slugify } from '../pacts/slug.ts';
+import { slugify } from '#pacts/slug';
 import {
   FACET_KEYS,
   OTHER,
   type FacetKey,
   type SongbookConfig,
   type SongbookFields,
-} from '../pacts/songbook.ts';
+} from '#pacts/songbook';
 
 interface Songbook {
   slug: string;

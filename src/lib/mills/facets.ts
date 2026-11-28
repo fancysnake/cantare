@@ -1,7 +1,7 @@
-import type { Facet, FacetKey, SongbookFields } from '../pacts/songbook';
+import type { Facet, FacetKey, SongbookFields } from '#pacts/songbook';
 
-import { slugify } from '../pacts/slug';
-import { facetValues } from './songbook';
+import { facetValues } from '#mills/songbook';
+import { slugify } from '#pacts/slug';
 
 /** Groups songs by the slug of each value under `key`, sorted by name in `locale`; first spelling seen names the group. */
 export function groupBySlug<Song extends { data: SongbookFields }>(
