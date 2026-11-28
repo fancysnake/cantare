@@ -3,7 +3,7 @@
  * frets/fingers are low-E → high-E; -1 = muted, 0 = open.
  * Uses currentColor throughout so it follows light/dark themes.
  */
-import type { ChordPosition, DiagramData } from '../pacts/chord';
+import type { ChordPosition, DiagramData } from '#pacts/chord';
 
 import { chordKey } from './chord-lookup';
 

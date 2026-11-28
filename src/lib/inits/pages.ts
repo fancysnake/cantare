@@ -5,15 +5,16 @@
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
 
-import type { DiagramData } from '../pacts/chord';
-import type { Facet, FacetKey } from '../pacts/songbook';
+import type { DiagramData } from '#pacts/chord';
+import type { Facet, FacetKey } from '#pacts/songbook';
 
-import { fingeringsForSuffixes } from '../links/chords/chords-db';
-import { diagramSuffixes } from '../mills/chord-lookup';
-import { groupBySlug } from '../mills/facets';
-import { routesFor } from '../mills/routes';
-import { songbookCss, songbookOptions } from '../mills/songbook';
-import { themeCss } from '../mills/theme';
+import { fingeringsForSuffixes } from '#links/chords/chords-db';
+import { diagramSuffixes } from '#mills/chord-lookup';
+import { groupBySlug } from '#mills/facets';
+import { routesFor } from '#mills/routes';
+import { songbookCss, songbookOptions } from '#mills/songbook';
+import { themeCss } from '#mills/theme';
+
 import { locale, site, t } from './site';
 import { songbooks } from './songbooks';
 

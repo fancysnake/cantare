@@ -1,8 +1,9 @@
 ---
 import '../styles/global.css';
+import { headCss, loadSongbookOptions, routes } from '#inits/pages';
+import { locale, site, t } from '#inits/site';
+
 import ShareButton from '../components/ShareButton.astro';
-import { headCss, loadSongbookOptions, routes } from '../lib/inits/pages';
-import { locale, site, t } from '../lib/inits/site';
 
 const songbookOptions = await loadSongbookOptions();
 const songbookSlugs = songbookOptions.map(({ slug }) => slug);
@@ -103,7 +104,7 @@ const fullTitle = title ? `${title} | ${site.name}` : site.name;
       </footer>
     )}
     <script>
-      import { t } from '../lib/inits/site';
+      import { t } from '#inits/site';
 
       const toggle = document.getElementById('theme-toggle');
       if (toggle) {

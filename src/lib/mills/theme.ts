@@ -1,4 +1,4 @@
-import type { SiteConfig } from '../pacts/site';
+import type { SiteConfig } from '#pacts/site';
 
 const PREFIX = '--color-';
 

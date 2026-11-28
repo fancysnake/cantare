@@ -1,6 +1,6 @@
-import type { SongLink, SongMeta } from '../pacts/song';
+import type { SongLink, SongMeta } from '#pacts/song';
 
-import { slugify } from '../pacts/slug';
+import { slugify } from '#pacts/slug';
 
 /**
  * Every internal link in the site, as a finished href under `base`.

@@ -1,8 +1,9 @@
 ---
+import { allSongs, routes } from '#inits/pages';
+import { locale, t } from '#inits/site';
+
 import RandomButton from '../components/RandomButton.astro';
 import Base from '../layouts/Base.astro';
-import { allSongs, routes } from '../lib/inits/pages';
-import { locale, t } from '../lib/inits/site';
 
 const songs = await allSongs();
 ---

@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SongList from '../../components/SongList.astro';
-import { allSongs } from '../../lib/inits/pages';
-import { locale, t } from '../../lib/inits/site';
+import { allSongs } from '#inits/pages';
+import { locale, t } from '#inits/site';
 
 const songs = (await allSongs()).toSorted((a, b) =>
   a.data.title.localeCompare(b.data.title, locale),

@@ -5,10 +5,11 @@
  */
 import { z } from 'astro/zod';
 
-import { readSongFiles } from '../links/songs/fs';
-import { songMeta } from '../mills/song';
-import { songbooksOf } from '../mills/songbook';
-import { songMetaSchema } from '../pacts/song';
+import { readSongFiles } from '#links/songs/fs';
+import { songMeta } from '#mills/song';
+import { songbooksOf } from '#mills/songbook';
+import { songMetaSchema } from '#pacts/song';
+
 import { songbooks } from './songbooks';
 
 const SONGS_DIR = process.env.CANTARE_SONGS_DIR ?? 'songs';

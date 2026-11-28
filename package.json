@@ -15,6 +15,13 @@
     "tsconfig.json"
   ],
   "type": "module",
+  "imports": {
+    "#pacts/*": "./src/lib/pacts/*.ts",
+    "#specs/*": "./src/lib/specs/*.ts",
+    "#mills/*": "./src/lib/mills/*.ts",
+    "#links/*": "./src/lib/links/*.ts",
+    "#inits/*": "./src/lib/inits/*.ts"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

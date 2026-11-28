@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import type { SongFile } from '../../pacts/song';
+import type { SongFile } from '#pacts/song';
 
 /** Every `.cho` file under `dir`; throws when two share a slug. */
 export async function readSongFiles(dir: string): Promise<SongFile[]> {
