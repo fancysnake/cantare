@@ -19,20 +19,12 @@ const {
   facet: { name, songs },
 } = Astro.props;
 
-// `titled`: the label also leads the page title and heading, not only the search result.
-const labels: Record<FacetKey, { label: string; titled: boolean }> = {
-  artists: { label: t.artistMeta, titled: false },
-  albums: { label: t.albumMeta, titled: false },
-  tags: { label: t.tagPrefix, titled: true },
-  languages: { label: t.languagePrefix, titled: true },
-};
-const { label, titled } = labels[facetKey];
-const labelled = `${label}: ${name}`;
-const title = titled ? labelled : name;
+const { label, heading } = t.facets[facetKey];
+const title = heading(name);
 ---
 
 <Base title={title}>
-  <h1 data-pagefind-body data-pagefind-meta={`title:${labelled}`}>
+  <h1 data-pagefind-body data-pagefind-meta={`title:${label}: ${name}`}>
     {title}
     <SongbookFilters songs={songs} />
   </h1>

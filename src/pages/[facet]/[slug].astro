@@ -1,13 +1,18 @@
 ---
+import type { FacetKey } from '#pacts/songbook';
+
 import { facetPaths, type SongFacet } from '#inits/pages';
 
 import FacetPage from '../../components/FacetPage.astro';
 
 export function getStaticPaths() {
-  return facetPaths('languages');
+  return facetPaths();
 }
 
-type Props = SongFacet;
+interface Props {
+  facetKey: FacetKey;
+  facet: SongFacet;
+}
 ---
 
-<FacetPage facetKey="languages" facet={Astro.props} />
+<FacetPage {...Astro.props} />

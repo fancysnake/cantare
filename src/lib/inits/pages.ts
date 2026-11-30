@@ -6,7 +6,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 import type { DiagramData } from '#pacts/chord';
-import type { Facet, FacetKey } from '#pacts/songbook';
 
 import { locale, site, t } from '#inits/site';
 import { songbooks } from '#inits/songbooks';
@@ -16,6 +15,7 @@ import { groupBySlug } from '#mills/facets';
 import { routesFor } from '#mills/routes';
 import { songbookCss, songbookOptions } from '#mills/songbook';
 import { themeCss } from '#mills/theme';
+import { FACET_KEYS, type Facet, type FacetKey } from '#pacts/songbook';
 
 export const routes = routesFor(import.meta.env.BASE_URL);
 
@@ -29,9 +29,16 @@ export const allSongs = (): Promise<Song[]> => getCollection('songs');
 export const facets = async (key: FacetKey): Promise<SongFacet[]> =>
   groupBySlug(await allSongs(), key, locale);
 
-/** `getStaticPaths` for the detail pages of `key`: one page per group, the group as its props. */
-export const facetPaths = async (key: FacetKey) =>
-  (await facets(key)).map((props) => ({ params: { slug: props.slug }, props }));
+/** `getStaticPaths` for the facet pages: one per group of every facet key. */
+export const facetPaths = async () => {
+  const paths = FACET_KEYS.map(async (facetKey) =>
+    (await facets(facetKey)).map((facet) => ({
+      params: { facet: facetKey, slug: facet.slug },
+      props: { facetKey, facet },
+    })),
+  );
+  return (await Promise.all(paths)).flat();
+};
 
 /** The songbook switcher's choices. */
 export const loadSongbookOptions = async (): Promise<{ slug: string; name: string }[]> =>

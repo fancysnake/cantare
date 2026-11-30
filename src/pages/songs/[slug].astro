@@ -55,12 +55,12 @@ const initialDiagrams = chordNames.flatMap((name) => {
         )
       }
       <p class="song-meta">
-        <a href={routes.artistHref(artist)} data-pagefind-filter="artist">{artist}</a>
+        <a href={routes.facetHref('artists', artist)} data-pagefind-filter="artist">{artist}</a>
         {
           album && (
             <>
               {' '}
-              · <a href={routes.albumHref(album)} data-pagefind-filter="album">
+              · <a href={routes.facetHref('albums', album)} data-pagefind-filter="album">
                 {album}
               </a>
             </>
@@ -70,7 +70,7 @@ const initialDiagrams = chordNames.flatMap((name) => {
           language && (
             <>
               {' '}
-              · <a href={routes.languageHref(language)} data-pagefind-filter="language">
+              · <a href={routes.facetHref('languages', language)} data-pagefind-filter="language">
                 {language}
               </a>
             </>
@@ -80,7 +80,7 @@ const initialDiagrams = chordNames.flatMap((name) => {
         {capo !== undefined && <span class="key-info"> · {t.capoLabel}: {capo}</span>}
         {
           tags.map((tag) => (
-            <a class="tag" href={routes.tagHref(tag)} data-pagefind-filter="tag">
+            <a class="tag" href={routes.facetHref('tags', tag)} data-pagefind-filter="tag">
               #{tag}
             </a>
           ))

@@ -13,21 +13,19 @@ interface Props {
 
 const { facetKey } = Astro.props;
 
-const indexes: Record<FacetKey, { title: string; href: (name: string) => string; prefix: string }> =
-  {
-    artists: { title: t.artistsTitle, href: routes.artistHref, prefix: '' },
-    albums: { title: t.albumsTitle, href: routes.albumHref, prefix: '' },
-    tags: { title: t.tagsTitle, href: routes.tagHref, prefix: '#' },
-    languages: { title: t.languagesTitle, href: routes.languageHref, prefix: '' },
-  };
-const { title, href, prefix } = indexes[facetKey];
+const { title } = t.facets[facetKey];
+const prefix = facetKey === 'tags' ? '#' : '';
 ---
 
 <Base title={title}>
   <h1>{title}</h1>
   <ul class="song-list">
     {(await facets(facetKey)).map(({ name, songs }) => (
-      <ListingItem href={href(name)} label={`${prefix}${name}`} songs={songs} />
+      <ListingItem
+        href={routes.facetHref(facetKey, name)}
+        label={`${prefix}${name}`}
+        songs={songs}
+      />
     ))}
   </ul>
 </Base>

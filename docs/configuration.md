@@ -56,9 +56,9 @@ belong to several songbooks. Songs no songbook picks go to a built-in
 
 With songbooks defined, the header shows a switcher. While a songbook is
 active, search, the song index and random picks show only its songs. On the
-artist, tag and language indexes, counts follow it and entries with no songs
-in it are greyed out. A song page opened from outside the songbook still opens
-and says so. The choice is the reader's own, remembered in their browser.
+artist, album, tag and language indexes, counts follow it and entries with no
+songs in it are greyed out. A song page opened from outside the songbook still
+opens and says so. The choice is the reader's own, remembered in their browser.
 
 To share a songbook, add `?songbook=` with its slug to any page's link. The
 slug is the name lowercased, with accents dropped and every run of other
