@@ -28,6 +28,7 @@ export function routesFor(base: string) {
         : { href: songHref(song.id) },
     artistsHref: (): string => url('/artists/'),
     artistHref: (name: string): string => url(`/artists/${slugify(name)}/`),
+    albumsHref: (): string => url('/albums/'),
     albumHref: (name: string): string => url(`/albums/${slugify(name)}/`),
     tagsHref: (): string => url('/tags/'),
     tagHref: (name: string): string => url(`/tags/${slugify(name)}/`),

@@ -21,11 +21,17 @@ export const routes = routesFor(import.meta.env.BASE_URL);
 
 type Song = CollectionEntry<'songs'>;
 
+export type SongFacet = Facet<Song>;
+
 export const allSongs = (): Promise<Song[]> => getCollection('songs');
 
 /** The songs grouped by each value under `key`, sorted by name in the site locale. */
-export const facets = async (key: FacetKey): Promise<Facet<Song>[]> =>
+export const facets = async (key: FacetKey): Promise<SongFacet[]> =>
   groupBySlug(await allSongs(), key, locale);
+
+/** `getStaticPaths` for the detail pages of `key`: one page per group, the group as its props. */
+export const facetPaths = async (key: FacetKey) =>
+  (await facets(key)).map((props) => ({ params: { slug: props.slug }, props }));
 
 /** The songbook switcher's choices. */
 export const loadSongbookOptions = async (): Promise<{ slug: string; name: string }[]> =>

@@ -5,6 +5,7 @@ interface Strings {
   navLabel: string;
   navAllSongs: string;
   navArtists: string;
+  navAlbums: string;
   navTags: string;
   navLanguages: string;
   withChords: string;
@@ -32,13 +33,13 @@ interface Strings {
   filterLanguage: string;
   allSongsTitle: string;
   artistsTitle: string;
+  albumsTitle: string;
   tagsTitle: string;
   languagesTitle: string;
   tagPrefix: string;
   languagePrefix: string;
   artistMeta: string;
   albumMeta: string;
-  languageMeta: string;
   keyLabel: string;
   capoLabel: string;
   transposeLabel: string;
@@ -77,6 +78,7 @@ const en: Strings = {
   navLabel: 'Site navigation',
   navAllSongs: 'All songs',
   navArtists: 'Artists',
+  navAlbums: 'Albums',
   navTags: 'Tags',
   navLanguages: 'Languages',
   withChords: '🎸 With chords',
@@ -117,13 +119,13 @@ const en: Strings = {
   filterLanguage: 'Language',
   allSongsTitle: 'All songs',
   artistsTitle: 'Artists',
+  albumsTitle: 'Albums',
   tagsTitle: 'Tags',
   languagesTitle: 'Languages',
   tagPrefix: 'Tag',
   languagePrefix: 'Language',
   artistMeta: 'Artist',
   albumMeta: 'Album',
-  languageMeta: 'Language',
   keyLabel: 'Key',
   capoLabel: 'Capo',
   transposeLabel: 'Transpose:',
@@ -164,6 +166,7 @@ const pl: Strings = {
   navLabel: 'Nawigacja',
   navAllSongs: 'Wszystkie piosenki',
   navArtists: 'Wykonawcy',
+  navAlbums: 'Albumy',
   navTags: 'Tagi',
   navLanguages: 'Języki',
   withChords: '🎸 Z akordami',
@@ -204,13 +207,13 @@ const pl: Strings = {
   filterLanguage: 'Język',
   allSongsTitle: 'Wszystkie piosenki',
   artistsTitle: 'Wykonawcy',
+  albumsTitle: 'Albumy',
   tagsTitle: 'Tagi',
   languagesTitle: 'Języki',
   tagPrefix: 'Tag',
   languagePrefix: 'Język',
   artistMeta: 'Wykonawca',
   albumMeta: 'Album',
-  languageMeta: 'Język',
   keyLabel: 'Tonacja',
   capoLabel: 'Kapodaster',
   transposeLabel: 'Transpozycja:',
