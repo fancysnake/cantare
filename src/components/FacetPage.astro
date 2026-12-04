@@ -1,0 +1,33 @@
+---
+import type { SongFacet } from '#inits/pages';
+import type { FacetKey } from '#pacts/songbook';
+
+import { t } from '#inits/site';
+
+import Base from '../layouts/Base.astro';
+import RandomButton from './RandomButton.astro';
+import SongbookFilters from './SongbookFilters.astro';
+import SongList from './SongList.astro';
+
+interface Props {
+  facetKey: FacetKey;
+  facet: SongFacet;
+}
+
+const {
+  facetKey,
+  facet: { name, songs },
+} = Astro.props;
+
+const { label, heading } = t.facets[facetKey];
+const title = heading(name);
+---
+
+<Base title={title}>
+  <h1 data-pagefind-body data-pagefind-meta={`title:${label}: ${name}`}>
+    {title}
+    <SongbookFilters songs={songs} />
+  </h1>
+  <SongList songs={songs} />
+  <RandomButton songs={songs} />
+</Base>

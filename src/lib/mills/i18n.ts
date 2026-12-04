@@ -1,12 +1,20 @@
+import type { FacetKey } from '#pacts/songbook';
+
 export type Locale = 'en' | 'pl';
+
+interface FacetStrings {
+  /** The index page title and the header link. */
+  title: string;
+  /** Names the value in a facet page's search result title. */
+  label: string;
+  /** The title and heading of a facet page. */
+  heading: (name: string) => string;
+}
 
 interface Strings {
   siteDescriptionFallback: string;
   navLabel: string;
   navAllSongs: string;
-  navArtists: string;
-  navTags: string;
-  navLanguages: string;
   withChords: string;
   withoutChords: string;
   chordsShown: string;
@@ -31,14 +39,7 @@ interface Strings {
   filterTag: string;
   filterLanguage: string;
   allSongsTitle: string;
-  artistsTitle: string;
-  tagsTitle: string;
-  languagesTitle: string;
-  tagPrefix: string;
-  languagePrefix: string;
-  artistMeta: string;
-  albumMeta: string;
-  languageMeta: string;
+  facets: Record<FacetKey, FacetStrings>;
   keyLabel: string;
   capoLabel: string;
   transposeLabel: string;
@@ -76,9 +77,6 @@ const en: Strings = {
   siteDescriptionFallback: 'a songbook for singing together.',
   navLabel: 'Site navigation',
   navAllSongs: 'All songs',
-  navArtists: 'Artists',
-  navTags: 'Tags',
-  navLanguages: 'Languages',
   withChords: '🎸 With chords',
   withoutChords: '🎸 Without chords',
   chordsShown: 'Chords shown. Click to toggle.',
@@ -116,14 +114,12 @@ const en: Strings = {
   filterTag: 'Tag',
   filterLanguage: 'Language',
   allSongsTitle: 'All songs',
-  artistsTitle: 'Artists',
-  tagsTitle: 'Tags',
-  languagesTitle: 'Languages',
-  tagPrefix: 'Tag',
-  languagePrefix: 'Language',
-  artistMeta: 'Artist',
-  albumMeta: 'Album',
-  languageMeta: 'Language',
+  facets: {
+    artists: { title: 'Artists', label: 'Artist', heading: (name) => name },
+    albums: { title: 'Albums', label: 'Album', heading: (name) => name },
+    tags: { title: 'Tags', label: 'Tag', heading: (name) => `Tag: ${name}` },
+    languages: { title: 'Languages', label: 'Language', heading: (name) => `Language: ${name}` },
+  },
   keyLabel: 'Key',
   capoLabel: 'Capo',
   transposeLabel: 'Transpose:',
@@ -163,9 +159,6 @@ const pl: Strings = {
   siteDescriptionFallback: 'śpiewnik do wspólnego śpiewania.',
   navLabel: 'Nawigacja',
   navAllSongs: 'Wszystkie piosenki',
-  navArtists: 'Wykonawcy',
-  navTags: 'Tagi',
-  navLanguages: 'Języki',
   withChords: '🎸 Z akordami',
   withoutChords: '🎸 Bez akordów',
   chordsShown: 'Akordy widoczne. Kliknij, aby przełączyć.',
@@ -203,14 +196,12 @@ const pl: Strings = {
   filterTag: 'Tag',
   filterLanguage: 'Język',
   allSongsTitle: 'Wszystkie piosenki',
-  artistsTitle: 'Wykonawcy',
-  tagsTitle: 'Tagi',
-  languagesTitle: 'Języki',
-  tagPrefix: 'Tag',
-  languagePrefix: 'Język',
-  artistMeta: 'Wykonawca',
-  albumMeta: 'Album',
-  languageMeta: 'Język',
+  facets: {
+    artists: { title: 'Wykonawcy', label: 'Wykonawca', heading: (name) => name },
+    albums: { title: 'Albumy', label: 'Album', heading: (name) => name },
+    tags: { title: 'Tagi', label: 'Tag', heading: (name) => `Tag: ${name}` },
+    languages: { title: 'Języki', label: 'Język', heading: (name) => `Język: ${name}` },
+  },
   keyLabel: 'Tonacja',
   capoLabel: 'Kapodaster',
   transposeLabel: 'Transpozycja:',

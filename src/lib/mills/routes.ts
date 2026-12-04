@@ -1,4 +1,5 @@
 import type { SongLink, SongMeta } from '#pacts/song';
+import type { FacetKey } from '#pacts/songbook';
 
 import { slugify } from '#pacts/slug';
 
@@ -26,12 +27,7 @@ export function routesFor(base: string) {
       song.data.redirect
         ? { href: song.data.redirect, target: '_blank' }
         : { href: songHref(song.id) },
-    artistsHref: (): string => url('/artists/'),
-    artistHref: (name: string): string => url(`/artists/${slugify(name)}/`),
-    albumHref: (name: string): string => url(`/albums/${slugify(name)}/`),
-    tagsHref: (): string => url('/tags/'),
-    tagHref: (name: string): string => url(`/tags/${slugify(name)}/`),
-    languagesHref: (): string => url('/languages/'),
-    languageHref: (name: string): string => url(`/languages/${slugify(name)}/`),
+    facetIndexHref: (key: FacetKey): string => url(`/${key}/`),
+    facetHref: (key: FacetKey, name: string): string => url(`/${key}/${slugify(name)}/`),
   };
 }

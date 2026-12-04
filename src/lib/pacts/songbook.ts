@@ -4,7 +4,8 @@ import type { SongMeta } from '#pacts/song';
 
 import { slugify } from '#pacts/slug';
 
-export const FACET_KEYS = ['tags', 'artists', 'albums', 'languages'] as const;
+/** In the order of the header links. Each key is also the URL segment of its pages. */
+export const FACET_KEYS = ['artists', 'albums', 'tags', 'languages'] as const;
 
 /** A song field that songbooks match on and the listing pages group by. */
 export type FacetKey = (typeof FACET_KEYS)[number];

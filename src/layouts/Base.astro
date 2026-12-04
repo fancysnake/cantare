@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { headCss, loadSongbookOptions, routes } from '#inits/pages';
 import { locale, site, t } from '#inits/site';
+import { FACET_KEYS } from '#pacts/songbook';
 
 import ShareButton from '../components/ShareButton.astro';
 
@@ -75,9 +76,9 @@ const fullTitle = title ? `${title} | ${site.name}` : site.name;
       </a>
       <nav aria-label={t.navLabel}>
         <a href={routes.songsHref()}>{t.navAllSongs}</a>
-        <a href={routes.artistsHref()}>{t.navArtists}</a>
-        <a href={routes.tagsHref()}>{t.navTags}</a>
-        <a href={routes.languagesHref()}>{t.navLanguages}</a>
+        {FACET_KEYS.map((key) => (
+          <a href={routes.facetIndexHref(key)}>{t.facets[key].title}</a>
+        ))}
       </nav>
       {songbookOptions.length > 0 && (
         <select id="songbook-select" class="btn" aria-label={t.songbookLabel} hidden>

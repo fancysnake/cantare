@@ -1,0 +1,31 @@
+---
+import type { FacetKey } from '#pacts/songbook';
+
+import { facets, routes } from '#inits/pages';
+import { t } from '#inits/site';
+
+import Base from '../layouts/Base.astro';
+import ListingItem from './ListingItem.astro';
+
+interface Props {
+  facetKey: FacetKey;
+}
+
+const { facetKey } = Astro.props;
+
+const { title } = t.facets[facetKey];
+const prefix = facetKey === 'tags' ? '#' : '';
+---
+
+<Base title={title}>
+  <h1>{title}</h1>
+  <ul class="song-list">
+    {(await facets(facetKey)).map(({ name, songs }) => (
+      <ListingItem
+        href={routes.facetHref(facetKey, name)}
+        label={`${prefix}${name}`}
+        songs={songs}
+      />
+    ))}
+  </ul>
+</Base>
