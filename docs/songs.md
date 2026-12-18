@@ -67,3 +67,21 @@ Notes:
 
   Those chords render on the lyric line rather than in a row above it, and are
   still real chords — transposition and diagrams work as usual.
+
+## Check the songs
+
+```sh
+npx cantare check ./songs
+```
+
+`check` reads every `.cho` file as the build does, and builds nothing. It
+fails on a song the build would reject. It also fails on a lyric line that has
+no chord, and prints each such line as `file:line`. Mark a line that is sung
+without accompaniment with `[N.C.]` (or the annotation `[*N.C.]`):
+
+```text
+[Am]A line with a chord
+[N.C.]A line sung without one
+```
+
+Lines without lyrics — directives, comments, tabs, grids — need no chord.

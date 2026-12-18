@@ -29,6 +29,7 @@ The CLI:
 | `cantare build [songsDir]` | Build into `./dist` (songsDir defaults to `songs`) |
 | `cantare dev [songsDir]`   | Dev server at http://localhost:4321                |
 | `cantare preview`          | Serve the production build                         |
+| `cantare check [songsDir]` | [Check the songs](songs.md#check-the-songs)        |
 
 Options: `-c, --config <file>` (defaults to `./cantare.config.json`, falling
 back to the engine's bundled config) and `-o, --out <dir>` (defaults to
