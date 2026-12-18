@@ -247,7 +247,12 @@ export function renderTransposed(source: string, semitones: number): RenderedShe
   return { html: renderSong(song), key: song.key ?? undefined };
 }
 
-const NO_CHORD = /^n\.?c\.?$/i;
+const NO_CHORD_MARK = /^N\.C\.$/;
+
+/** Thrown by `requireChords`; the CLI prints its message alone, without a stack. */
+export class ChordlessLinesError extends Error {
+  override name = 'ChordlessLinesError';
+}
 
 /** The 1-based numbers of the lyric lines that carry neither a chord nor an N.C. mark, `[N.C.]` or `[*N.C.]`. */
 export function chordlessLines(source: string): number[] {
@@ -256,10 +261,22 @@ export function chordlessLines(source: string): number[] {
     const pairs = line.items.filter((item) => item instanceof ChordLyricsPair);
     const sung = pairs.some((pair) => (pair.lyrics ?? '').trim() !== '');
     const marked = pairs.some(
-      (pair) => pair.chords.trim() !== '' || NO_CHORD.test((pair.annotation ?? '').trim()),
+      (pair) => pair.chords.trim() !== '' || NO_CHORD_MARK.test((pair.annotation ?? '').trim()),
     );
     return sung && !marked && line.lineNumber !== null ? [line.lineNumber + 1] : [];
   });
+}
+
+/** Throws, listing every `path:line`, when a song file has a lyric line with neither a chord nor an N.C. mark. */
+export function requireChords(files: SongFile[]): void {
+  const chordless = files.flatMap(({ path, source }) =>
+    chordlessLines(source).map((line) => `${path}:${line}`),
+  );
+  if (chordless.length > 0) {
+    throw new ChordlessLinesError(
+      `Lyric lines with neither a chord nor an N.C. mark ([N.C.]):\n${chordless.join('\n')}`,
+    );
+  }
 }
 
 function single(value: string | string[] | null | undefined): string | undefined {

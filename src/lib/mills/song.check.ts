@@ -6,7 +6,15 @@
 import assert from 'node:assert/strict';
 import { stdout } from 'node:process';
 
-import { chordlessLines, extractMeta, parseSong, renderSong, songMeta } from '#mills/song';
+import {
+  ChordlessLinesError,
+  chordlessLines,
+  extractMeta,
+  parseSong,
+  renderSong,
+  requireChords,
+  songMeta,
+} from '#mills/song';
 
 /** The plain text of each `.word` span, chords stripped. */
 function words(source: string): string[] {
@@ -96,5 +104,27 @@ assert.deepEqual(
   ),
   [6, 14],
 );
+
+// Only the documented marks count: other spellings of N.C. are flagged.
+assert.deepEqual(
+  chordlessLines(['[*nc]a', '[*N.C]b', '[*n.c.]c', '[*NC]d', '[*N.C.]e'].join('\n')),
+  [1, 2, 3, 4],
+);
+
+// The report names every offending file and line.
+assert.throws(
+  () => {
+    requireChords([
+      { id: 'a', path: 'a/a.cho', source: '[C]ok\nbare' },
+      { id: 'b', path: 'b/b.cho', source: '[C]ok' },
+      { id: 'c', path: 'c/c.cho', source: 'bare' },
+    ]);
+  },
+  (error) =>
+    error instanceof ChordlessLinesError &&
+    error.message.endsWith(':\na/a.cho:2\nc/c.cho:1') &&
+    error.name === 'ChordlessLinesError',
+);
+requireChords([{ id: 'x', path: 'x.cho', source: '[C]ok' }]);
 
 stdout.write('song.check: ok\n');

@@ -98,7 +98,8 @@ switch (opts.command) {
     try {
       await astro.sync(inlineConfig);
     } catch (error) {
-      process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+      if (!(error instanceof Error) || error.name !== 'ChordlessLinesError') throw error;
+      process.stderr.write(`${error.message}\n`);
       process.exit(1);
     }
     process.stdout.write('cantare check: ok\n');

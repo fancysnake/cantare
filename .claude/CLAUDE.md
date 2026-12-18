@@ -16,7 +16,7 @@ mise run format    # oxfmt write
 mise run check     # astro check (type-checks .astro templates)
 mise run site:serve # MkDocs docs at http://localhost:8000
 mise run site:check # mkdocs build --strict (fails on a broken link or anchor); SITE_DIR overrides the output dir
-mise run song:check # asserts mills/song.ts word-grouping rules (which read the formatter's own HTML back), songbook matching, site config validation and the GLIMPSE layer lint rules
+mise run song:check # asserts mills/song.ts word-grouping rules (which read the formatter's own HTML back), songbook matching, site config validation, the GLIMPSE layer lint rules and `cantare check` over the demo songs
 mise run fullcheck # the gate: frozen install, sync, lint, check, song:check, build:demo, site:check
 ```
 
