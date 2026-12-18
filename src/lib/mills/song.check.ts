@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { stdout } from 'node:process';
 
-import { extractMeta, parseSong, renderSong, songMeta } from '#mills/song';
+import { chordlessLines, extractMeta, parseSong, renderSong, songMeta } from '#mills/song';
 
 /** The plain text of each `.word` span, chords stripped. */
 function words(source: string): string[] {
@@ -72,5 +72,29 @@ assert.throws(
   /a\/x\.cho: \{meta: link\} was renamed to \{meta: redirect\}/,
 );
 assert.equal(songMeta({ id: 'x', path: 'x.cho', source: '{title: X}' }).title, 'X');
+
+// A lyric line needs a chord or an N.C. mark; directives, comments, chord-only
+// lines, tabs and grids are not lyric lines.
+assert.deepEqual(
+  chordlessLines(
+    [
+      '{title: X}',
+      '# note',
+      '[Am]chord',
+      '[N.C.]mark',
+      'annotated [*N.C.]mark',
+      'bare',
+      '[C] [G]',
+      '{start_of_tab}',
+      'e|---0---|',
+      '{end_of_tab}',
+      '{start_of_grid}',
+      '| Am . . . |',
+      '{end_of_grid}',
+      'directed [*softly]',
+    ].join('\n'),
+  ),
+  [6, 14],
+);
 
 stdout.write('song.check: ok\n');

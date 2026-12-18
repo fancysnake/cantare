@@ -17,6 +17,8 @@ Commands:
   build      Build the static site into the output directory (default)
   dev        Start the dev server
   preview    Serve the production build
+  check      Validate every .cho file; fail on a lyric line that has
+             neither a chord nor an N.C. mark ([N.C.])
 
 Arguments:
   songsDir         Directory of .cho files (default: ./songs)
@@ -88,6 +90,18 @@ switch (opts.command) {
     break;
   case 'preview':
     await astro.preview(inlineConfig);
+    break;
+  case 'check':
+    // The song loader is TypeScript, which Node will not run from node_modules;
+    // sync runs it through Vite and checks each song against the schema.
+    process.env.CANTARE_REQUIRE_CHORDS = '1';
+    try {
+      await astro.sync(inlineConfig);
+    } catch (error) {
+      process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+      process.exit(1);
+    }
+    process.stdout.write('cantare check: ok\n');
     break;
   default:
     process.stderr.write(`Unknown command: ${opts.command}\n\n${USAGE}`);

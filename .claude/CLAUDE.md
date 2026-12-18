@@ -37,7 +37,7 @@ cantare runs from one codebase two ways (see `docs/getting-started.md`):
 - **As a package** (git-installed): a consumer repo is just `package.json` + `cantare.config.json` + `songs/`, built with `npx cantare build ./songs`.
 - **From source** (clone/dev): `mise run …` against the repo, which doubles as the demo (its `site.config.json` + `songs/` are the defaults).
 
-`bin/cantare.js` is the CLI (`build`/`dev`/`preview`). It resolves the songs dir (positional, default `./songs`), `--config` (default `./cantare.config.json`, falling back to the bundled `site.config.json`), and `--out` (default `./dist`) from the consumer's cwd, sets the env contract below, and invokes Astro's **programmatic API** with `root` = the package dir (from `import.meta.url`) so the bundled `astro.config.mjs`/`src/` load. Every env var defaults to today's behavior, so the clone/dev build is unchanged when they're unset. `package.json` ships a `bin` + `files` whitelist; `prepare` is guarded (`husky || true`) so consumer/git installs don't fail.
+`bin/cantare.js` is the CLI (`build`/`dev`/`preview`/`check`). `check` sets `CANTARE_REQUIRE_CHORDS=1` and runs Astro's `sync`: the song loader then fails on a lyric line with neither a chord nor an N.C. mark (`chordlessLines` in `mills/song.ts`), and Astro checks each song against the schema. It resolves the songs dir (positional, default `./songs`), `--config` (default `./cantare.config.json`, falling back to the bundled `site.config.json`), and `--out` (default `./dist`) from the consumer's cwd, sets the env contract below, and invokes Astro's **programmatic API** with `root` = the package dir (from `import.meta.url`) so the bundled `astro.config.mjs`/`src/` load. Every env var defaults to today's behavior, so the clone/dev build is unchanged when they're unset. `package.json` ships a `bin` + `files` whitelist; `prepare` is guarded (`husky || true`) so consumer/git installs don't fail.
 
 | Env var             | Default (clone/dev)      | Meaning                          |
 | ------------------- | ------------------------ | -------------------------------- |
@@ -45,6 +45,8 @@ cantare runs from one codebase two ways (see `docs/getting-started.md`):
 | `CANTARE_CONFIG`    | `<pkg>/site.config.json` | path to the site/theme config    |
 | `CANTARE_OUT_DIR`   | `./dist`                 | static output directory          |
 | `CANTARE_BASE`      | `/`                      | sub-path the site is served from |
+
+`CANTARE_REQUIRE_CHORDS=1` is set by `cantare check` only; unset, the loader accepts a chordless lyric line.
 
 ## Architecture
 

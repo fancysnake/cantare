@@ -247,6 +247,21 @@ export function renderTransposed(source: string, semitones: number): RenderedShe
   return { html: renderSong(song), key: song.key ?? undefined };
 }
 
+const NO_CHORD = /^n\.?c\.?$/i;
+
+/** The 1-based numbers of the lyric lines that carry neither a chord nor an N.C. mark, `[N.C.]` or `[*N.C.]`. */
+export function chordlessLines(source: string): number[] {
+  // The parser's own lines: parseSong inserts and replays lines, so its numbers are not the file's.
+  return new ChordProParser().parse(source).lines.flatMap((line) => {
+    const pairs = line.items.filter((item) => item instanceof ChordLyricsPair);
+    const sung = pairs.some((pair) => (pair.lyrics ?? '').trim() !== '');
+    const marked = pairs.some(
+      (pair) => pair.chords.trim() !== '' || NO_CHORD.test((pair.annotation ?? '').trim()),
+    );
+    return sung && !marked && line.lineNumber !== null ? [line.lineNumber + 1] : [];
+  });
+}
+
 function single(value: string | string[] | null | undefined): string | undefined {
   if (Array.isArray(value)) return value[0];
   return value ?? undefined;
