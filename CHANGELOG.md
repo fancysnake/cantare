@@ -21,12 +21,16 @@ and this project adheres to [Semantic Versioning].
 
 - **Breaking: an unknown key in the config fails the build**, at the top level
   and in `footer`, with a message that names it. Remove or correct the key.
+- **Breaking: a config without `url` or `locale` fails the build.** Version
+  1.1.0 fell back to English without `locale` and left the site address unset
+  without `url`. Add both fields, for example `"locale": "en"` and
+  `"url": "https://songs.example.com"`.
 
 ### Fixed
 
-- **A config missing `name`, `description`, `url` or `locale`, or holding a
-  value of the wrong type, built a site with empty or `undefined` text.** The
-  build now fails with a message that names the field.
+- **A config missing `name` or `description`, or holding a value of the wrong
+  type, built a site with empty or `undefined` text.** The build now fails with
+  a message that names the field.
 
 ## [1.1.0] - 2026-10-30
 
