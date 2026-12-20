@@ -188,18 +188,27 @@ function isSung(line: Line): boolean {
 }
 
 // The chords of a line, from the first mark on, with the opening bracket that
-// stands before it.
+// stands before it. Words are dropped; spaces and punctuation stay.
 function chordRun(line: Line): Line['items'] {
   const first = line.items.findIndex(isMarked);
   if (first === -1) return [];
   const before = line.items[first - 1];
   const opener =
     before instanceof ChordLyricsPair ? OPENING_BRACKET.exec(before.lyrics ?? '')?.[0] : undefined;
-  return [...(opener ? [new ChordLyricsPair('', opener)] : []), ...line.items.slice(first)];
+  const marks = line.items.slice(first).map((item) => {
+    const copy = item.clone();
+    if (copy instanceof ChordLyricsPair) {
+      const lyrics = (copy.lyrics ?? '').trim();
+      if (lyrics !== '' && !PUNCTUATION.test(lyrics)) copy.lyrics = '';
+    }
+    return copy;
+  });
+  return [...(opener ? [new ChordLyricsPair('', opener)] : []), ...marks];
 }
 
 // Puts a copy of a recorded run after a line, one space past its lyrics.
 function appendChordRun(line: Line, run: Line['items'] = []): void {
+  if (run.length === 0) return;
   const last = line.items.findLast((item) => item instanceof ChordLyricsPair);
   if (last && !/\s$/.test(last.lyrics ?? '')) last.lyrics = `${last.lyrics ?? ''} `;
   line.items.push(...run.map((item) => item.clone()));

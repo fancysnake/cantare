@@ -150,6 +150,21 @@ const bracketFirst = [
 ].join('\n');
 assert.deepEqual(words(bracketFirst), ['one', '()', '', 'two', '()', '']);
 
+// A replayed run carries the chords and brackets of the first section, never its words.
+const wordsBorrowed = [
+  '{chord_style: trailing}',
+  '{sov pattern="C"}',
+  '[*N.C.]one',
+  'a [G]two',
+  '{eov}',
+  '{sov pattern="C"}',
+  'three',
+  'four',
+  '{eov}',
+].join('\n');
+assert.deepEqual(words(wordsBorrowed).slice(2), ['three', 'four', '']);
+assert.deepEqual(chords(wordsBorrowed), ['G', 'G']);
+
 // The report names every offending file and line.
 assert.throws(
   () => {
