@@ -165,6 +165,18 @@ const wordsBorrowed = [
 assert.deepEqual(words(wordsBorrowed).slice(2), ['three', 'four', '']);
 assert.deepEqual(chords(wordsBorrowed), ['G', 'G']);
 
+// A closing bracket stuck to a word stays, so the replayed brackets pair up.
+const bracketAfterWord = [
+  '{chord_style: trailing}',
+  '{sov pattern="E"}',
+  'one ([Bm]two) [E]',
+  '{eov}',
+  '{sov pattern="E"}',
+  'three',
+  '{eov}',
+].join('\n');
+assert.equal(words(bracketAfterWord).join(' ').match(/[()]/g)?.join(''), '()()');
+
 // A run of beat slashes between chords is replayed whole, however many there are.
 const slashes = (first: string): string =>
   [

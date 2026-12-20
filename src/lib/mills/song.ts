@@ -144,6 +144,7 @@ export function isTrailing(song: Song): boolean {
 }
 
 const OPENING_BRACKET = /[([{]$/;
+const CLOSING_BRACKETS = /[)\]}]+$/;
 const PUNCTUATION = /^[^\p{L}\p{N}\s]+$/u;
 
 // In a trailing chord run, brackets and punctuation enclose chords rather than
@@ -188,7 +189,8 @@ function isSung(line: Line): boolean {
 }
 
 // The chords of a line, from the first mark on, with the opening bracket that
-// stands before it. Words are dropped; spaces and punctuation stay.
+// stands before it. Words are dropped; spaces, punctuation and the closing
+// brackets stuck to a word stay.
 function chordRun(line: Line): Line['items'] {
   const first = line.items.findIndex(isMarked);
   if (first === -1) return [];
@@ -199,7 +201,9 @@ function chordRun(line: Line): Line['items'] {
     const copy = item.clone();
     if (copy instanceof ChordLyricsPair) {
       const lyrics = (copy.lyrics ?? '').trim();
-      if (lyrics !== '' && !PUNCTUATION.test(lyrics.replaceAll(/\s+/g, ''))) copy.lyrics = '';
+      if (lyrics !== '' && !PUNCTUATION.test(lyrics.replaceAll(/\s+/g, ''))) {
+        copy.lyrics = CLOSING_BRACKETS.exec(lyrics)?.[0] ?? '';
+      }
     }
     return copy;
   });
