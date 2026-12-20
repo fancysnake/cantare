@@ -9,10 +9,12 @@ and this project adheres to [Semantic Versioning].
 
 ### Changed
 
-- **The song toolbar stays at the top of the screen while a song scrolls**, so
-  the autoscroll, transpose and view controls stay in reach.
+- **In focus mode the song toolbar stays at the top of the screen while a song
+  scrolls**, so the autoscroll, transpose and view controls stay in reach. A
+  chord you tab to is never hidden under it.
 - **Focus mode no longer switches to column view.** The song keeps the view it
   had; the column button still switches by hand.
+- **Printing from the dark theme prints the light palette.**
 
 ## [2.0.0] - 2026-12-18
 

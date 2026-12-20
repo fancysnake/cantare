@@ -224,11 +224,6 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 0.25rem 1.5rem;
-  /* Stays in view while the song scrolls, so its controls stay in reach. */
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--color-bg);
   padding: 0.5rem 0;
 }
 
@@ -258,6 +253,20 @@ h1 {
 :root[data-focus='on'] body.song-page .site-footer,
 :root[data-focus='on'] body.song-page .song-toolbar .song-meta {
   display: none;
+}
+
+/* Focus mode keeps the controls in reach while the song scrolls. The meta
+   lines are hidden then, so the pinned toolbar stays short. The scroll
+   padding (height set in JS) keeps a focused chord out from under it. */
+:root[data-focus='on'] {
+  scroll-padding-top: var(--song-toolbar-height, 0);
+}
+
+:root[data-focus='on'] body.song-page .song-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-bg);
 }
 
 /* Multi-column mode: the sheet folds into columns inside a screen-height
@@ -513,6 +522,18 @@ h1 {
   .site-footer,
   nav {
     display: none;
+  }
+
+  /* Paper is light: print the light palette whatever the on-screen theme. */
+  :root:root:root {
+    --color-bg: #fff;
+    --color-surface: #fff;
+    --color-text: #241f2b;
+    --color-muted: #5d564a;
+    --color-border: #e7dfc8;
+    --color-border-strong: #8a7a55;
+    --color-accent: #47066b;
+    --color-chord: #008000;
   }
 
   body {

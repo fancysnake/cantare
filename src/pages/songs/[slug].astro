@@ -289,6 +289,17 @@ const initialDiagrams = chordNames.flatMap((name) => {
         applyFocus();
       });
 
+      // The toolbar wraps, so its height is measured, not fixed in CSS.
+      const toolbar = document.querySelector<HTMLElement>('.song-toolbar');
+      if (toolbar) {
+        new ResizeObserver(() => {
+          document.documentElement.style.setProperty(
+            '--song-toolbar-height',
+            `${toolbar.offsetHeight}px`,
+          );
+        }).observe(toolbar);
+      }
+
       document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || !focusOn) return;
         // An open chord popover claims the first Escape press.
