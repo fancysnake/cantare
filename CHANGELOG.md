@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning].
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-18
+
+### Added
+
+- **`cantare check [songsDir]` validates the songs and builds nothing.** It
+  exits 1 on a song the build would reject, and on a lyric line with no chord,
+  printed as `file:line`; mark a line sung without accompaniment with `[N.C.]`.
+- **Albums have an index page at `/albums/`**, linked from the navigation like
+  artists, tags and languages.
+
+### Changed
+
+- **Breaking: an unknown key in the config fails the build**, at the top level
+  and in `footer`, with a message that names it. Remove or correct the key.
+- **Breaking: a config without `url` or `locale` fails the build.** Version
+  1.1.0 fell back to English without `locale` and left the site address unset
+  without `url`. Add both fields, for example `"locale": "en"` and
+  `"url": "https://songs.example.com"`.
+
+### Fixed
+
+- **A config missing `name` or `description`, or holding a value of the wrong
+  type, built a site with empty or `undefined` text.** The build now fails with
+  a message that names the field.
+
 ## [1.1.0] - 2026-10-30
 
 ### Added
@@ -281,7 +306,8 @@ toggle away.
 
 <!-- Versions -->
 
-[unreleased]: https://github.com/fancysnake/cantare/compare/v1.1.0...HEAD
+[unreleased]: https://github.com/fancysnake/cantare/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/fancysnake/cantare/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/fancysnake/cantare/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/fancysnake/cantare/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/fancysnake/cantare/compare/v0.4.0...v0.5.0
