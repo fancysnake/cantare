@@ -111,6 +111,33 @@ assert.deepEqual(
   [1, 2, 3, 4],
 );
 
+// A later section of a pattern takes, line by line, the chord run of the first
+// one: brackets included, its own chords kept, and nothing past the first
+// section's length. A section without the attribute, and an inline song, take none.
+const patterned = [
+  '{chord_style: trailing}',
+  '{sov pattern="A"}',
+  'one\t[Bm] ([E])',
+  'two\t[D]',
+  '{eov}',
+  '{start_of_verse: label="Verse 2" pattern="A"}',
+  'three',
+  'four [G]',
+  'five',
+  '{end_of_verse}',
+  '{sov}',
+  'six',
+  '{eov}',
+].join('\n');
+const chords = (source: string): string[] =>
+  [...renderSong(parseSong(source)).matchAll(/<div class="chord">([^<]+)<\/div>/g)].map(
+    (match) => match[1] ?? '',
+  );
+assert.deepEqual(chords(patterned), ['Bm', 'E', 'D', 'Bm', 'E', 'G']);
+assert.deepEqual(words(patterned).slice(4, 6), ['three', '()']);
+assert.deepEqual(chordlessLines(patterned), [9, 12]);
+assert.deepEqual(chordlessLines(patterned.replace('{chord_style: trailing}', '')), [7, 9, 12]);
+
 // The report names every offending file and line.
 assert.throws(
   () => {
