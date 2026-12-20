@@ -138,6 +138,18 @@ assert.deepEqual(words(patterned).slice(4, 6), ['three', '()']);
 assert.deepEqual(chordlessLines(patterned), [9, 12]);
 assert.deepEqual(chordlessLines(patterned.replace('{chord_style: trailing}', '')), [7, 9, 12]);
 
+// A run that opens with a bracket keeps it when replayed.
+const bracketFirst = [
+  '{chord_style: trailing}',
+  '{sov pattern="B"}',
+  'one\t([Bm]) [E]',
+  '{eov}',
+  '{sov pattern="B"}',
+  'two',
+  '{eov}',
+].join('\n');
+assert.deepEqual(words(bracketFirst), ['one', '()', '', 'two', '()', '']);
+
 // The report names every offending file and line.
 assert.throws(
   () => {

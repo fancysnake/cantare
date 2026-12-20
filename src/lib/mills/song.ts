@@ -181,6 +181,50 @@ function isMarked(item: Line['items'][number]): boolean {
   );
 }
 
+function isSung(line: Line): boolean {
+  return line.items.some(
+    (item) => item instanceof ChordLyricsPair && (item.lyrics ?? '').trim() !== '',
+  );
+}
+
+// The chords of a line, from the first mark on, with the opening bracket that
+// stands before it.
+function chordRun(line: Line): Line['items'] {
+  const first = line.items.findIndex(isMarked);
+  if (first === -1) return [];
+  const before = line.items[first - 1];
+  const opener =
+    before instanceof ChordLyricsPair ? OPENING_BRACKET.exec(before.lyrics ?? '')?.[0] : undefined;
+  return [...(opener ? [new ChordLyricsPair('', opener)] : []), ...line.items.slice(first)];
+}
+
+// Puts a copy of a recorded run after a line, one space past its lyrics.
+function appendChordRun(line: Line, run: Line['items'] = []): void {
+  const last = line.items.findLast((item) => item instanceof ChordLyricsPair);
+  if (last && !/\s$/.test(last.lyrics ?? '')) last.lyrics = `${last.lyrics ?? ''} `;
+  line.items.push(...run.map((item) => item.clone()));
+}
+
+// The lines of each `{start_of_*: pattern="…"}` section that carry lyrics or a
+// chord mark, in order.
+function patternSections(lines: Line[]): { name: string; rows: Line[] }[] {
+  const sections: { name: string; rows: Line[] }[] = [];
+  let open: Line[] | undefined;
+  for (const line of lines) {
+    const tag = line.items.find((item): item is Tag => item instanceof Tag);
+    if (tag?.name.startsWith('start_of_')) {
+      const name = tag.attributes.pattern;
+      open = name === undefined ? undefined : [];
+      if (name !== undefined && open) sections.push({ name, rows: open });
+    } else if (tag?.name.startsWith('end_of_')) {
+      open = undefined;
+    } else if (isSung(line) || line.items.some(isMarked)) {
+      open?.push(line);
+    }
+  }
+  return sections;
+}
+
 // `{start_of_verse: pattern="A"}` in a trailing song: the first section of a
 // pattern keeps the chord run of each of its lines; in a later section of that
 // pattern, a line with no chord of its own gets the run of the line at the same
@@ -190,42 +234,15 @@ function isMarked(item: Line['items'][number]): boolean {
 function replayChordPatterns(song: Song): Song {
   if (!isTrailing(song)) return song;
   const patterns = new Map<string, Line['items'][]>();
-  let runs: Line['items'][] | undefined;
-  let recording = false;
-  let position = 0;
-  for (const line of song.lines) {
-    const tag = line.items.find((item): item is Tag => item instanceof Tag);
-    if (tag?.name.startsWith('start_of_')) {
-      const name = tag.attributes.pattern;
-      runs = name === undefined ? undefined : patterns.get(name);
-      recording = name !== undefined && runs === undefined;
-      if (name !== undefined && runs === undefined) patterns.set(name, (runs = []));
-      position = 0;
+  for (const { name, rows } of patternSections(song.lines)) {
+    const recorded = patterns.get(name);
+    if (!recorded) {
+      patterns.set(name, rows.map(chordRun));
       continue;
     }
-    if (tag?.name.startsWith('end_of_')) runs = undefined;
-    const sung = line.items.some(
-      (item) => item instanceof ChordLyricsPair && (item.lyrics ?? '').trim() !== '',
-    );
-    const first = line.items.findIndex(isMarked);
-    if (!runs || (!sung && first === -1)) continue;
-    if (recording) {
-      const before = line.items[first - 1];
-      const opener =
-        before instanceof ChordLyricsPair
-          ? OPENING_BRACKET.exec(before.lyrics ?? '')?.[0]
-          : undefined;
-      runs.push(
-        first === -1
-          ? []
-          : [...(opener ? [new ChordLyricsPair('', opener)] : []), ...line.items.slice(first)],
-      );
-    } else if (first === -1) {
-      const last = line.items.findLast((item) => item instanceof ChordLyricsPair);
-      if (last && !/\s$/.test(last.lyrics ?? '')) last.lyrics = `${last.lyrics ?? ''} `;
-      line.items.push(...(runs[position] ?? []).map((item) => item.clone()));
-    }
-    position += 1;
+    rows.forEach((line, position) => {
+      if (!line.items.some(isMarked)) appendChordRun(line, recorded[position]);
+    });
   }
   return song;
 }
@@ -316,10 +333,7 @@ export class ChordlessLinesError extends Error {
 export function chordlessLines(source: string): number[] {
   // The parser's own lines: parseSong inserts and replays lines, so its numbers are not the file's.
   return replayChordPatterns(new ChordProParser().parse(source)).lines.flatMap((line) => {
-    const sung = line.items.some(
-      (item) => item instanceof ChordLyricsPair && (item.lyrics ?? '').trim() !== '',
-    );
-    return sung && !line.items.some(isMarked) && line.lineNumber !== null
+    return isSung(line) && !line.items.some(isMarked) && line.lineNumber !== null
       ? [line.lineNumber + 1]
       : [];
   });
