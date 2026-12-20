@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning].
 
 ## [Unreleased]
 
+### Changed
+
+- **The song toolbar stays at the top of the screen while a song scrolls**, so
+  the autoscroll, transpose and view controls stay in reach.
+- **Focus mode no longer switches to column view.** The song keeps the view it
+  had; the column button still switches by hand.
+
 ## [2.0.0] - 2026-12-18
 
 ### Added
