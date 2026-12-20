@@ -165,6 +165,20 @@ const wordsBorrowed = [
 assert.deepEqual(words(wordsBorrowed).slice(2), ['three', 'four', '']);
 assert.deepEqual(chords(wordsBorrowed), ['G', 'G']);
 
+// A run of beat slashes between chords is replayed whole, however many there are.
+const slashes = (first: string): string =>
+  [
+    '{chord_style: trailing}',
+    '{sov pattern="D"}',
+    first,
+    '{eov}',
+    '{sov pattern="D"}',
+    'two',
+    '{eov}',
+  ].join('\n');
+assert.deepEqual(words(slashes('one [Bm] / / [E]')), ['one', '/ /', '', 'two', '/ /', '']);
+assert.deepEqual(chords(slashes('one [Bm] / / [E]')), ['Bm', 'E', 'Bm', 'E']);
+
 // The report names every offending file and line.
 assert.throws(
   () => {

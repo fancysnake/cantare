@@ -199,7 +199,7 @@ function chordRun(line: Line): Line['items'] {
     const copy = item.clone();
     if (copy instanceof ChordLyricsPair) {
       const lyrics = (copy.lyrics ?? '').trim();
-      if (lyrics !== '' && !PUNCTUATION.test(lyrics)) copy.lyrics = '';
+      if (lyrics !== '' && !PUNCTUATION.test(lyrics.replaceAll(/\s+/g, ''))) copy.lyrics = '';
     }
     return copy;
   });
