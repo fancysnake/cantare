@@ -189,6 +189,17 @@ function isSung(line: Line): boolean {
   );
 }
 
+// Drops balanced bracket pairs, nested ones too, and the space before the
+// closing brackets that stay.
+function withoutBracketPairs(text: string): string {
+  let rest = text;
+  for (let before = ''; before !== rest;) {
+    before = rest;
+    rest = rest.replaceAll(BRACKET_PAIR, '');
+  }
+  return rest.trimEnd();
+}
+
 // The chords of a line, from the first mark on, with the opening bracket that
 // stands before it. Words are dropped; spaces, punctuation and the closing
 // brackets stuck to a word stay.
@@ -203,7 +214,7 @@ function chordRun(line: Line): Line['items'] {
     if (copy instanceof ChordLyricsPair) {
       const lyrics = (copy.lyrics ?? '').trim();
       if (lyrics !== '' && !PUNCTUATION.test(lyrics.replaceAll(/\s+/g, ''))) {
-        copy.lyrics = CLOSING_BRACKETS.exec(lyrics.replaceAll(BRACKET_PAIR, ''))?.[0] ?? '';
+        copy.lyrics = CLOSING_BRACKETS.exec(withoutBracketPairs(lyrics))?.[0] ?? '';
       }
     }
     return copy;

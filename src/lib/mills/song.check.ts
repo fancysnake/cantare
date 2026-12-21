@@ -187,6 +187,24 @@ assert.equal(
   '()',
 );
 
+// Brackets among the words pair up whatever surrounds them: a bracketed aside after the
+// closer, several words before it, and an aside nested in another.
+const bracketsAmongWords = (first: string): string[] =>
+  words(
+    [
+      '{chord_style: trailing}',
+      '{sov pattern="F"}',
+      first,
+      '{eov}',
+      '{sov pattern="F"}',
+      'later',
+      '{eov}',
+    ].join('\n'),
+  ).slice(-3);
+assert.deepEqual(bracketsAmongWords('one ([Bm]two) (aside) [E]'), ['', 'later', '()']);
+assert.deepEqual(bracketsAmongWords('one ([Bm]two three) (aside) [E]'), ['', 'later', '()']);
+assert.deepEqual(bracketsAmongWords('one ([Bm]two ((aside))) [E]'), ['', 'later', '()']);
+
 // A run of beat slashes between chords is replayed whole, however many there are.
 const slashes = (first: string): string =>
   [
