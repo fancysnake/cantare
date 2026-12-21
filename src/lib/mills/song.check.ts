@@ -131,6 +131,122 @@ await test('only the documented N.C. marks count', () => {
   assert.deepEqual(chordlessLines('[C]a\n \n\t\nbare'), [4]);
 });
 
+const chords = (source: string): string[] =>
+  [...renderSong(parseSong(source)).matchAll(/<div class="chord">([^<]+)<\/div>/g)].map(
+    (match) => match[1] ?? '',
+  );
+
+const bracketsAmongWords = (first: string): string[] =>
+  words(
+    [
+      '{chord_style: trailing}',
+      '{sov pattern="F"}',
+      first,
+      '{eov}',
+      '{sov pattern="F"}',
+      'later',
+      '{eov}',
+    ].join('\n'),
+  ).slice(-3);
+
+const slashes = (first: string): string =>
+  [
+    '{chord_style: trailing}',
+    '{sov pattern="D"}',
+    first,
+    '{eov}',
+    '{sov pattern="D"}',
+    'two',
+    '{eov}',
+  ].join('\n');
+
+await test('a later section of a pattern takes the chord run of the first, line by line', () => {
+  // Brackets included, its own chords kept, and nothing past the first section's
+  // length. A section without the attribute, and an inline song, take none.
+  const patterned = [
+    '{chord_style: trailing}',
+    '{sov pattern="A"}',
+    'one\t[Bm] ([E])',
+    'two\t[D]',
+    '{eov}',
+    '{start_of_verse: label="Verse 2" pattern="A"}',
+    'three',
+    'four [G]',
+    'five',
+    '{end_of_verse}',
+    '{sov}',
+    'six',
+    '{eov}',
+  ].join('\n');
+  assert.deepEqual(chords(patterned), ['Bm', 'E', 'D', 'Bm', 'E', 'G']);
+  assert.deepEqual(words(patterned).slice(4, 6), ['three', '()']);
+  assert.deepEqual(chordlessLines(patterned), [9, 12]);
+  assert.deepEqual(chordlessLines(patterned.replace('{chord_style: trailing}', '')), [7, 9, 12]);
+});
+
+await test('a run that opens with a bracket keeps it when replayed', () => {
+  const bracketFirst = [
+    '{chord_style: trailing}',
+    '{sov pattern="B"}',
+    'one\t([Bm]) [E]',
+    '{eov}',
+    '{sov pattern="B"}',
+    'two',
+    '{eov}',
+  ].join('\n');
+  assert.deepEqual(words(bracketFirst), ['one', '()', '', 'two', '()', '']);
+});
+
+await test('a replayed run carries the chords and brackets of the first section, never its words', () => {
+  const wordsBorrowed = [
+    '{chord_style: trailing}',
+    '{sov pattern="C"}',
+    '[*N.C.]one',
+    'a [G]two',
+    '{eov}',
+    '{sov pattern="C"}',
+    'three',
+    'four',
+    '{eov}',
+  ].join('\n');
+  assert.deepEqual(words(wordsBorrowed).slice(2), ['three', 'four', '']);
+  assert.deepEqual(chords(wordsBorrowed), ['G', 'G']);
+});
+
+await test('replayed brackets pair up when a closing bracket sticks to a word', () => {
+  const bracketAfterWord = [
+    '{chord_style: trailing}',
+    '{sov pattern="E"}',
+    'one ([Bm]two) [E]',
+    '{eov}',
+    '{sov pattern="E"}',
+    'three',
+    '{eov}',
+  ].join('\n');
+  assert.equal(words(bracketAfterWord).join(' ').match(/[()]/g)?.join(''), '()()');
+  // A pair that opens and closes inside the dropped words leaves no closer behind:
+  // only the pair of the first section remains.
+  assert.equal(
+    words(bracketAfterWord.replace('one ([Bm]two) [E]', 'one [Bm](two) [E]'))
+      .join(' ')
+      .match(/[()]/g)
+      ?.join(''),
+    '()',
+  );
+});
+
+await test('brackets among the words pair up whatever surrounds them', () => {
+  // A bracketed aside after the closer, several words before it, and an aside nested in another.
+  assert.deepEqual(bracketsAmongWords('one ([Bm]two) (aside) [E]'), ['', 'later', '()']);
+  assert.deepEqual(bracketsAmongWords('one ([Bm]two three) (aside) [E]'), ['', 'later', '()']);
+  assert.deepEqual(bracketsAmongWords('one ([Bm]two ((aside))) [E]'), ['', 'later', '()']);
+});
+
+await test('a run of beat slashes between chords is replayed whole, however many there are', () => {
+  assert.deepEqual(words(slashes('one [Bm] / / [E]')), ['one', '/ /', '', 'two', '/ /', '']);
+  assert.deepEqual(chords(slashes('one [Bm] / / [E]')), ['Bm', 'E', 'Bm', 'E']);
+});
+
 await test('the report names every offending file and line', () => {
   assert.throws(
     () => {

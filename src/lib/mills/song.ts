@@ -145,6 +145,8 @@ export function isTrailing(song: Song): boolean {
 }
 
 const OPENING_BRACKET = /[([{]$/;
+const CLOSING_BRACKETS = /[)\]}]+$/;
+const BRACKET_PAIR = /\([^()]*\)|\[[^[\]]*\]|\{[^{}]*\}/g;
 const PUNCTUATION = /^[^\p{L}\p{N}\s]+$/u;
 
 // In a trailing chord run, brackets and punctuation enclose chords rather than
@@ -173,9 +175,109 @@ function splitTrailingPunctuation(song: Song): Song {
   return song;
 }
 
+const NO_CHORD_MARK = /^N\.C\.$/;
+
+function isMarked(item: Line['items'][number]): boolean {
+  return (
+    item instanceof ChordLyricsPair &&
+    (item.chords.trim() !== '' || NO_CHORD_MARK.test((item.annotation ?? '').trim()))
+  );
+}
+
+function isSung(line: Line): boolean {
+  return line.items.some(
+    (item) => item instanceof ChordLyricsPair && (item.lyrics ?? '').trim() !== '',
+  );
+}
+
+// Drops balanced bracket pairs, nested ones too, and the space before the
+// closing brackets that stay.
+function withoutBracketPairs(text: string): string {
+  let rest = text;
+  for (let before = ''; before !== rest;) {
+    before = rest;
+    rest = rest.replaceAll(BRACKET_PAIR, '');
+  }
+  return rest.trimEnd();
+}
+
+// The chords of a line, from the first mark on, with the opening bracket that
+// stands before it. Words are dropped; spaces, punctuation and the closing
+// brackets stuck to a word stay.
+function chordRun(line: Line): Line['items'] {
+  const first = line.items.findIndex(isMarked);
+  if (first === -1) return [];
+  const before = line.items[first - 1];
+  const opener =
+    before instanceof ChordLyricsPair ? OPENING_BRACKET.exec(before.lyrics ?? '')?.[0] : undefined;
+  const marks = line.items.slice(first).map((item) => {
+    const copy = item.clone();
+    if (copy instanceof ChordLyricsPair) {
+      const lyrics = (copy.lyrics ?? '').trim();
+      if (lyrics !== '' && !PUNCTUATION.test(lyrics.replaceAll(/\s+/g, ''))) {
+        copy.lyrics = CLOSING_BRACKETS.exec(withoutBracketPairs(lyrics))?.[0] ?? '';
+      }
+    }
+    return copy;
+  });
+  return [...(opener ? [new ChordLyricsPair('', opener)] : []), ...marks];
+}
+
+// Puts a copy of a recorded run after a line, one space past its lyrics.
+function appendChordRun(line: Line, run: Line['items'] = []): void {
+  if (run.length === 0) return;
+  const last = line.items.findLast((item) => item instanceof ChordLyricsPair);
+  if (last && !/\s$/.test(last.lyrics ?? '')) last.lyrics = `${last.lyrics ?? ''} `;
+  line.items.push(...run.map((item) => item.clone()));
+}
+
+// The lines of each `{start_of_*: pattern="…"}` section that carry lyrics or a
+// chord mark, in order.
+function patternSections(lines: Line[]): { name: string; rows: Line[] }[] {
+  const sections: { name: string; rows: Line[] }[] = [];
+  let open: Line[] | undefined;
+  for (const line of lines) {
+    const tag = line.items.find((item): item is Tag => item instanceof Tag);
+    if (tag?.name.startsWith('start_of_')) {
+      const name = tag.attributes.pattern;
+      open = name === undefined ? undefined : [];
+      if (name !== undefined && open) sections.push({ name, rows: open });
+    } else if (tag?.name.startsWith('end_of_')) {
+      open = undefined;
+    } else if (isSung(line) || line.items.some(isMarked)) {
+      open?.push(line);
+    }
+  }
+  return sections;
+}
+
+// `{start_of_verse: pattern="A"}` in a trailing song: the first section of a
+// pattern keeps the chord run of each of its lines; in a later section of that
+// pattern, a line with no chord of its own gets the run of the line at the same
+// position. ChordPro's own recall (`cc` and `[^]`) needs one mark per chord, so
+// this is an attribute ChordPro does not have. Lines are changed in place, never
+// added, so line numbers stay the file's.
+function replayChordPatterns(song: Song): Song {
+  if (!isTrailing(song)) return song;
+  const patterns = new Map<string, Line['items'][]>();
+  for (const { name, rows } of patternSections(song.lines)) {
+    const recorded = patterns.get(name);
+    if (!recorded) {
+      patterns.set(name, rows.map(chordRun));
+      continue;
+    }
+    rows.forEach((line, position) => {
+      if (!line.items.some(isMarked)) appendChordRun(line, recorded[position]);
+    });
+  }
+  return song;
+}
+
 export function parseSong(source: string): Song {
   return splitWords(
-    splitTrailingPunctuation(expandChorusRecalls(new ChordProParser().parse(isolateGrids(source)))),
+    splitTrailingPunctuation(
+      expandChorusRecalls(replayChordPatterns(new ChordProParser().parse(isolateGrids(source)))),
+    ),
   );
 }
 
@@ -248,23 +350,18 @@ export function renderTransposed(source: string, semitones: number): RenderedShe
   return { html: renderSong(song), key: song.key ?? undefined };
 }
 
-const NO_CHORD_MARK = /^N\.C\.$/;
-
 /** Thrown by `requireChords`; the CLI prints its message alone, without a stack. */
 export class ChordlessLinesError extends Error {
   override name = 'ChordlessLinesError';
 }
 
-/** The 1-based numbers of the lyric lines that carry neither a chord nor an N.C. mark, `[N.C.]` or `[*N.C.]`. */
+/** The 1-based numbers of the lyric lines that carry neither a chord, their own or their pattern's, nor an N.C. mark, `[N.C.]` or `[*N.C.]`. */
 export function chordlessLines(source: string): number[] {
   // The parser's own lines: parseSong inserts and replays lines, so its numbers are not the file's.
-  return new ChordProParser().parse(source).lines.flatMap((line) => {
-    const pairs = line.items.filter((item) => item instanceof ChordLyricsPair);
-    const sung = pairs.some((pair) => (pair.lyrics ?? '').trim() !== '');
-    const marked = pairs.some(
-      (pair) => pair.chords.trim() !== '' || NO_CHORD_MARK.test((pair.annotation ?? '').trim()),
-    );
-    return sung && !marked && line.lineNumber !== null ? [line.lineNumber + 1] : [];
+  return replayChordPatterns(new ChordProParser().parse(source)).lines.flatMap((line) => {
+    return isSung(line) && !line.items.some(isMarked) && line.lineNumber !== null
+      ? [line.lineNumber + 1]
+      : [];
   });
 }
 
