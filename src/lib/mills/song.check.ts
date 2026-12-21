@@ -1,9 +1,10 @@
-import { HtmlDivFormatter } from 'chordsheetjs';
 /**
- * Self-check for word grouping — the one part of song.ts that reads its own
- * renderer's HTML back, so neither `astro check` nor oxlint can see a wrong
- * boundary rule. Run it with `node --test src/lib/mills/song.check.ts`.
+ * Tests for song.ts: word grouping, chorus and chord-pattern recalls,
+ * transposition, the chord check and the metadata. Most read the formatter's
+ * HTML back, which neither `astro check` nor oxlint can see. Run it with
+ * `node --test src/lib/mills/song.check.ts`.
  */
+import { HtmlDivFormatter } from 'chordsheetjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -18,16 +19,49 @@ import {
   songMeta,
 } from '#mills/song';
 
-/** The plain text of each `.word` span, chords stripped. */
+/** The plain text of each `.word` span, chords and other marks stripped. */
 function words(source: string): string[] {
   const html = renderSong(parseSong(source));
   return [...html.matchAll(/<span class="word">(.*?)<\/span>/g)].map((match) =>
     (match[1] ?? '')
-      .replace(/<div class="chord">.*?<\/div>/g, '')
+      .replace(/<div class="(?!column|lyrics)[^"]*">.*?<\/div>/g, '')
       .replace(/<[^>]*>/g, '')
       .trim(),
   );
 }
+
+const COLUMN =
+  /<div class="column"><div class="chord">(.*?)<\/div><div class="lyrics">(.*?)<\/div><\/div>/g;
+
+/** Every column of rendered html as [chord, lyrics], in order. */
+function columnsIn(html: string): [string, string][] {
+  return [...html.matchAll(COLUMN)].map((match) => [match[1] ?? '', match[2] ?? '']);
+}
+
+const chordsIn = (html: string): string[] =>
+  columnsIn(html)
+    .map(([chord]) => chord)
+    .filter(Boolean);
+
+/** Every column of a song as [chord, lyrics], in order. */
+const columns = (source: string): [string, string][] => columnsIn(renderSong(parseSong(source)));
+
+const chords = (source: string): string[] => chordsIn(renderSong(parseSong(source)));
+
+/** The text of every lyrics cell, in order. */
+const lyrics = (source: string): string[] => columns(source).map(([, text]) => text);
+
+/** A trailing song of two sections of one chord pattern: the `first` lines, then the `later` ones. */
+const twoSections = (pattern: string, first: string[], later: string[]): string =>
+  [
+    '{chord_style: trailing}',
+    `{sov pattern="${pattern}"}`,
+    ...first,
+    '{eov}',
+    `{sov pattern="${pattern}"}`,
+    ...later,
+    '{eov}',
+  ].join('\n');
 
 await test('a chord mid-word splits off only that word', () => {
   // A chord landing mid-word must not let the word wrap apart — and only that
@@ -131,34 +165,10 @@ await test('only the documented N.C. marks count', () => {
   assert.deepEqual(chordlessLines('[C]a\n \n\t\nbare'), [4]);
 });
 
-const chords = (source: string): string[] =>
-  [...renderSong(parseSong(source)).matchAll(/<div class="chord">([^<]+)<\/div>/g)].map(
-    (match) => match[1] ?? '',
-  );
-
 const bracketsAmongWords = (first: string): string[] =>
-  words(
-    [
-      '{chord_style: trailing}',
-      '{sov pattern="F"}',
-      first,
-      '{eov}',
-      '{sov pattern="F"}',
-      'later',
-      '{eov}',
-    ].join('\n'),
-  ).slice(-3);
+  words(twoSections('F', [first], ['later'])).slice(-3);
 
-const slashes = (first: string): string =>
-  [
-    '{chord_style: trailing}',
-    '{sov pattern="D"}',
-    first,
-    '{eov}',
-    '{sov pattern="D"}',
-    'two',
-    '{eov}',
-  ].join('\n');
+const slashes = (first: string): string => twoSections('D', [first], ['two']);
 
 await test('a later section of a pattern takes the chord run of the first, line by line', () => {
   // Brackets included, its own chords kept, and nothing past the first section's
@@ -185,44 +195,18 @@ await test('a later section of a pattern takes the chord run of the first, line 
 });
 
 await test('a run that opens with a bracket keeps it when replayed', () => {
-  const bracketFirst = [
-    '{chord_style: trailing}',
-    '{sov pattern="B"}',
-    'one\t([Bm]) [E]',
-    '{eov}',
-    '{sov pattern="B"}',
-    'two',
-    '{eov}',
-  ].join('\n');
+  const bracketFirst = twoSections('B', ['one\t([Bm]) [E]'], ['two']);
   assert.deepEqual(words(bracketFirst), ['one', '()', '', 'two', '()', '']);
 });
 
 await test('a replayed run carries the chords and brackets of the first section, never its words', () => {
-  const wordsBorrowed = [
-    '{chord_style: trailing}',
-    '{sov pattern="C"}',
-    '[*N.C.]one',
-    'a [G]two',
-    '{eov}',
-    '{sov pattern="C"}',
-    'three',
-    'four',
-    '{eov}',
-  ].join('\n');
-  assert.deepEqual(words(wordsBorrowed).slice(2), ['three', 'four', '']);
+  const wordsBorrowed = twoSections('C', ['[*N.C.]one', 'a [G]two'], ['three', 'four']);
+  assert.deepEqual(words(wordsBorrowed).slice(3), ['three', '', 'four', '']);
   assert.deepEqual(chords(wordsBorrowed), ['G', 'G']);
 });
 
 await test('replayed brackets pair up when a closing bracket sticks to a word', () => {
-  const bracketAfterWord = [
-    '{chord_style: trailing}',
-    '{sov pattern="E"}',
-    'one ([Bm]two) [E]',
-    '{eov}',
-    '{sov pattern="E"}',
-    'three',
-    '{eov}',
-  ].join('\n');
+  const bracketAfterWord = twoSections('E', ['one ([Bm]two) [E]'], ['three']);
   assert.equal(words(bracketAfterWord).join(' ').match(/[()]/g)?.join(''), '()()');
   // A pair that opens and closes inside the dropped words leaves no closer behind:
   // only the pair of the first section remains.
@@ -263,16 +247,6 @@ await test('the report names every offending file and line', () => {
   );
   requireChords([{ id: 'x', path: 'x.cho', source: '[C]ok' }]);
 });
-
-/** Every column as [chord, lyrics], in order. */
-function columns(source: string): [string, string][] {
-  const html = renderSong(parseSong(source));
-  return [
-    ...html.matchAll(
-      /<div class="column"><div class="chord">(.*?)<\/div><div class="lyrics">(.*?)<\/div><\/div>/g,
-    ),
-  ].map((match) => [match[1] ?? '', match[2] ?? '']);
-}
 
 await test('a word fragment split off a column carries no chord', () => {
   assert.deepEqual(columns('And [G]grace my fears re[D]lieved'), [
@@ -359,12 +333,6 @@ await test('a whitespace-only line breaks the paragraph and adds no row', () => 
   assert.equal(renderSong(parseSong('[C]a\n\t\n[G]b')).split('class="paragraph"').length - 1, 2);
 });
 
-/** The text of every lyrics cell, in order. */
-function lyrics(source: string): string[] {
-  const html = renderSong(parseSong(source));
-  return [...html.matchAll(/<div class="lyrics">(.*?)<\/div>/g)].map((match) => match[1] ?? '');
-}
-
 const CHORUSES = '{soc: Pre}\n[C]alpha\n{eoc}\n\n{soc}\n[G]omega\n{eoc}\n\n';
 
 await test('a labelled chorus recall replays the chorus with that label', () => {
@@ -425,6 +393,44 @@ await test('transposing moves the chords and the key', () => {
   assert.equal(same.key, 'C');
   assert.equal(renderTransposed('[C]la', -1).key, undefined);
   assert.match(renderTransposed('[C]la', -1).html, /<div class="chord">B<\/div>/);
+});
+
+const FAR_SPELLING = /^(?:Cb|Fb|B#|E#)/;
+
+/** The key and the distinct chords of a transposed song. */
+function transposed(
+  source: string,
+  semitones: number,
+): { key: string | undefined; chords: string[] } {
+  const { html, key } = renderTransposed(source, semitones);
+  return { key, chords: [...new Set(chordsIn(html))] };
+}
+
+await test('a transposed song lands in a key that players read', () => {
+  const minor = '{key: Am}\n[Am]a [G]b [C]c [D]d [Dm]e [E7]f';
+  const sharpMinor = { key: 'F#m', chords: ['F#m', 'E', 'A', 'B', 'Bm', 'C#7'] };
+  assert.deepEqual(transposed(minor, -3), sharpMinor);
+  assert.deepEqual(transposed(minor, 9), sharpMinor);
+  const major = '{key: G}\n[G]a [D]b [C]c [Em]d';
+  const flatMajor = { key: 'Bb', chords: ['Bb', 'F', 'Eb', 'Gm'] };
+  assert.deepEqual(transposed(major, 3), flatMajor);
+  assert.deepEqual(transposed(major, -9), flatMajor);
+});
+
+await test('no transposition spells a main chord of the key Cb, Fb, B# or E#', () => {
+  const major = '{key: C}\n[C]a [Dm]b [Em]c [F]d [G7]e [Am]f';
+  const minor = '{key: Am}\n[Am]a [C]b [Dm]c [E7]d [F]e [G]f';
+  for (const source of [major, minor]) {
+    for (let semitones = 1; semitones <= 11; semitones += 1) {
+      const up = transposed(source, semitones);
+      assert.deepEqual(up, transposed(source, semitones - 12));
+      assert.deepEqual(
+        [up.key ?? '', ...up.chords].filter((name) => FAR_SPELLING.test(name)),
+        [],
+        `${source} at +${semitones}`,
+      );
+    }
+  }
 });
 
 await test('the directives give the metadata', () => {
@@ -499,11 +505,34 @@ await test('a url that does not parse is its own label', () => {
   ]);
 });
 
+await test('a column marked with something other than a chord is grouped like the rest', () => {
+  assert.deepEqual(words('[N.C.]spoken'), ['spoken']);
+  assert.deepEqual(words('[*N.C.]spoken'), ['spoken']);
+  assert.deepEqual(words('[C]a [N.C.]spo[*N.C.]ken [|]wo[G]rd'), ['a', 'spoken', 'word']);
+});
+
 // The guard against a chordsheetjs bump that changes the markup groupWords reads.
 await test('rendering fails when the formatter emits no column the grouping knows', (t) => {
   const song = parseSong('[C]la');
   t.mock.method(HtmlDivFormatter.prototype, 'format', () => '<div class="col">la</div>');
-  assert.throws(() => renderSong(song), /groupWords matched no columns/);
-  assert.throws(() => renderSong(parseSong('{title: X}\n[C]la')), /groupWords matched no columns/);
+  assert.throws(() => renderSong(song), /groupWords missed a column/);
+  assert.throws(() => renderSong(parseSong('{title: X}\n[C]la')), /groupWords missed a column/);
   assert.equal(renderSong(parseSong('{title: X}')), '<div class="col">la</div>');
+});
+
+await test('rendering fails when the grouping misses one column of many', (t) => {
+  const song = parseSong('[C]la [G]la');
+  const known = '<div class="column"><div class="chord">C</div><div class="lyrics">la </div></div>';
+  let html = '';
+  t.mock.method(HtmlDivFormatter.prototype, 'format', () => html);
+  for (const changed of [
+    '<div class="column"><span class="chord">G</span><div class="lyrics">la</div></div>',
+    '<div class="column wide"><div class="chord">G</div><div class="lyrics">la</div></div>',
+  ]) {
+    for (html of [known + changed, changed + known]) {
+      assert.throws(() => renderSong(song), /groupWords missed a column/);
+    }
+  }
+  html = known + known;
+  assert.equal(renderSong(song).split('class="word"').length - 1, 2);
 });

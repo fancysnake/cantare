@@ -29,7 +29,7 @@ const song = (fields: Partial<SongbookFields>): SongbookFields => ({
 });
 
 await test('a missing album or language is no value', () => {
-  // A missing album or language is no value, so it groups and matches nothing.
+  // It groups and matches nothing.
   assert.deepEqual(facetValues(song({ tags: ['folk'], language: 'en' })), {
     tags: ['folk'],
     artists: ['Traditional'],
@@ -45,7 +45,7 @@ await test('any listed value under any key picks the song', () => {
 });
 
 await test('matching ignores case and accents', () => {
-  // Matching ignores case and accents, like the listing pages' slugs.
+  // The rule of the listing pages' slugs.
   assert.deepEqual(songbooksOf(song({ tags: ['shanty'] }), books), ['campfire']);
   assert.deepEqual(songbooksOf(song({ album: 'koledy' }), books), ['polish']);
 });
@@ -58,7 +58,7 @@ await test('a song can sit in several songbooks', () => {
 });
 
 await test('unpicked songs land in Other', () => {
-  // Unpicked songs land in Other; with no songbooks there is nothing to belong to.
+  // With no songbooks there is nothing to belong to.
   assert.deepEqual(songbooksOf(song({ tags: ['test'] }), books), [OTHER]);
   assert.deepEqual(songbooksOf(song({ tags: ['folk'] }), []), []);
 });

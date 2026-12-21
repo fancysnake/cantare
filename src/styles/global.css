@@ -166,6 +166,7 @@ h1 {
    Grid paragraphs are pure chord/bar notation (no lyrics), so the whole
    block is hidden rather than an empty frame left behind. */
 :root:not([data-chords='on']) .chord-sheet .chord,
+:root:not([data-chords='on']) .chord-sheet .no-chord,
 :root:not([data-chords='on']) .chord-sheet .grid,
 :root:not([data-chords='on']) .chord-strip,
 :root:not([data-chords='on']) .transpose,
@@ -326,7 +327,7 @@ h1 {
 }
 
 /* Chord sheet — base rules from HtmlDivFormatter#cssString */
-.chord-sheet .chord:not(:last-child) {
+.chord-sheet :is(.chord, .no-chord):not(:last-child) {
   padding-right: 10px;
 }
 
@@ -377,7 +378,7 @@ h1 {
    punctuation ends its word; an opening bracket never does. */
 .chord-sheet.trailing-chords
   .column:has(.lyrics:empty):has(+ .column:last-child .chord:empty)
-  .chord {
+  :is(.chord, .no-chord) {
   padding-right: 0;
 }
 
@@ -424,14 +425,18 @@ h1 {
     font-size: 0.85rem;
   }
 
-  .chord-sheet .chord:not(:last-child) {
+  .chord-sheet :is(.chord, .no-chord):not(:last-child) {
     padding-right: 6px;
   }
 }
 
-.chord-sheet .chord {
+/* An N.C. mark looks like a chord, but opens no diagram. */
+.chord-sheet :is(.chord, .no-chord) {
   font-weight: 600;
   color: var(--color-chord);
+}
+
+.chord-sheet .chord {
   cursor: pointer;
 }
 

@@ -77,11 +77,11 @@ await test('a fretted string gets a dot in its fret, with the finger number', ()
     [25, 68.5, 3],
     [36, 51.5, 2],
     [58, 34.5, 1],
-  ]) {
+  ] as const) {
     assert.ok(svg.includes(`<circle cx="${x}" cy="${y}" r="4.5" fill="currentColor"/>`));
     assert.ok(
       svg.includes(
-        `<text x="${x}" y="${(y ?? 0) + 2.5}" text-anchor="middle" font-size="7" fill="var(--color-surface, #fff)">${finger}</text>`,
+        `<text x="${x}" y="${y + 2.5}" text-anchor="middle" font-size="7" fill="var(--color-surface, #fff)">${finger}</text>`,
       ),
     );
   }

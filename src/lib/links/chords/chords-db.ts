@@ -2,7 +2,7 @@
  * Build-time only: chords-db (~900 kB) stays out of the client bundle; song
  * pages embed the small subset this link returns.
  */
-import guitar from '@tombatossals/chords-db/lib/guitar.json';
+import guitar from '@tombatossals/chords-db/lib/guitar.json' with { type: 'json' };
 
 import {
   CHORD_ROOTS,

@@ -58,8 +58,8 @@ await test('a suffix alias maps to the database spelling', () => {
     ['Δ', 'maj7'],
     ['2', 'sus2'],
     ['4', 'sus4'],
-  ];
-  for (const [written, keyed] of aliases) assert.equal(normalizeSuffix(written ?? ''), keyed);
+  ] as const;
+  for (const [written, keyed] of aliases) assert.equal(normalizeSuffix(written), keyed);
   assert.equal(normalizeSuffix('m7'), 'm7');
 });
 
