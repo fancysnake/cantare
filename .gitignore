@@ -144,3 +144,7 @@ vite.config.ts.timestamp-*
 
 # MkDocs
 site/
+
+# Stryker mutation tests
+.stryker-tmp/
+reports/

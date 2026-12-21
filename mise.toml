@@ -1,17 +1,17 @@
 [tools]
 # workflow: mise installs aube only if its release was built by one of these
 # workflows. Keep it; update the names if aube renames its release workflow.
-aube = { version = "2.10.0", workflow = [
+aube = { version = "2.11.3", workflow = [
   "release-plz.yml@refs/heads/main",
   "release.yml@refs/heads/main",
 ] }
-node = "26.13.1"
-pipx = "1.18.16"
+node = "26.15.0"
+pipx = "1.21.4"
 # --include-deps: the `mkdocs` binary belongs to a dependency, not to
 # mkdocs-material itself, and pipx will not expose it otherwise. uvx = false
 # because mise prefers uvx wherever `uv` is installed, and there
 # --include-deps is neither accepted nor equivalent.
-"pipx:mkdocs-material" = { version = "9.8.1", uvx = false, pipx_args = "--include-deps" }
+"pipx:mkdocs-material" = { version = "9.8.2", uvx = false, pipx_args = "--include-deps" }
 python = "3.14"
 
 [hooks]
@@ -47,15 +47,19 @@ run = "aube run format"
 description = "Type-check templates with astro check"
 run = "aube run check"
 
+[tasks.test]
+description = "Run the *.check.ts tests under src/lib and the lint layer rules' check with Node's test runner; fails under 100% line coverage of src/lib"
+# Left out, since plain Node cannot load them: inits and links/config need Vite's
+# virtual config module and import.meta.env.
+run = "node --test --experimental-test-coverage --test-coverage-include-all --test-coverage-lines=100 --test-coverage-include='src/lib/**/*.ts' --test-coverage-exclude='**/*.check.ts' --test-coverage-exclude='src/lib/inits/**' --test-coverage-exclude='src/lib/links/config/**' 'src/lib/**/*.check.ts' layers.check.ts"
+
+[tasks."test:mutation"]
+description = "Mutation-test src/lib/mills and src/lib/pacts with Stryker; fails under a mutation score of 85; the HTML report lands in reports/mutation/"
+run = "stryker run"
+
 [tasks."song:check"]
-description = "Assert the word-grouping rules in src/lib/mills/song.ts, songbook matching, site config validation, the lint layer rules and `cantare check` over the demo songs"
-run = [
-  "node src/lib/mills/song.check.ts",
-  "node src/lib/mills/songbook.check.ts",
-  "node src/lib/mills/config.check.ts",
-  "node layers.check.ts",
-  "node bin/cantare.js check songs",
-]
+description = "Run `cantare check` over the demo songs"
+run = "node bin/cantare.js check songs"
 
 [tasks."site:serve"]
 description = "Serve the docs at http://localhost:8000"
@@ -66,11 +70,13 @@ description = "Build the docs, failing on a broken link"
 run = "mkdocs build --strict --site-dir ${SITE_DIR:-site}"
 
 [tasks.fullcheck]
-description = "The gate before a commit: deps, lint, types, song rules, sub-path build, docs"
+description = "The gate before a commit: deps, lint, types, tests, mutation tests, song rules, sub-path build, docs"
 run = [
   "aube install --frozen-lockfile",
   { task = "lint" },
   { task = "check" },
+  { task = "test" },
+  { task = "test:mutation" },
   { task = "song:check" },
   { task = "build:demo" },
   { task = "site:check" },

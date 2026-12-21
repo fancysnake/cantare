@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning].
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-21
+
 ### Added
 
 - **A trailing song writes shared chords once.** Sections with the same
@@ -21,6 +23,10 @@ and this project adheres to [Semantic Versioning].
 - **Focus mode no longer switches to column view.** The song keeps the view it
   had; the column button still switches by hand.
 - **Printing from the dark theme prints the light palette.**
+
+### Fixed
+
+- **A bare `{chorus}` repeats the last chorus.** It rendered nothing.
 
 ## [2.0.0] - 2026-12-18
 
@@ -321,7 +327,8 @@ toggle away.
 
 <!-- Versions -->
 
-[unreleased]: https://github.com/fancysnake/cantare/compare/v2.0.0...HEAD
+[unreleased]: https://github.com/fancysnake/cantare/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/fancysnake/cantare/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/fancysnake/cantare/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/fancysnake/cantare/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/fancysnake/cantare/compare/v0.5.0...v1.0.0

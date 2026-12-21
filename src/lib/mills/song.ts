@@ -44,7 +44,7 @@ function isolateGrids(source: string): string {
 // retagged chorus so its paragraph (label + lyrics) keeps the accent border.
 function recallLabel(line: Line): string | undefined {
   const tag = line.items.find((item): item is Tag => item instanceof Tag && item.name === CHORUS);
-  return tag?.value;
+  return tag?.value === '' ? undefined : tag?.value;
 }
 
 function expandChorusRecalls(song: Song): Song {
@@ -70,8 +70,7 @@ function expandChorusRecalls(song: Song): Song {
     expanded.push(line);
     if (line.items.some((item) => item instanceof Tag && item.name === CHORUS)) {
       const label = recallLabel(line);
-      const target =
-        (label && blocks.findLast((b) => b.label === label)) ?? blocks[blocks.length - 1];
+      const target = blocks.findLast((b) => b.label === label) ?? blocks[blocks.length - 1];
       if (target) {
         line.type = CHORUS;
         for (const source of target.lines) {
@@ -285,9 +284,11 @@ export function parseSong(source: string): Song {
 // a `.word` span (kept together via CSS) so lines wrap between words but never
 // inside one. Given splitWords' invariant, a word ends at the column whose
 // lyrics end in whitespace, or at a row/paragraph boundary (any non-column
-// markup between two columns).
+// markup between two columns). The mark over the lyrics has a class per kind:
+// `chord`, `no-chord`, `annotation`, `barline`, ….
 const COLUMN =
-  /<div class="column"><div class="chord">(.*?)<\/div><div class="lyrics">(.*?)<\/div><\/div>/g;
+  /<div class="column"><div class="[^"]*">.*?<\/div><div class="lyrics">(.*?)<\/div><\/div>/g;
+const COLUMN_START = /<div class="column[ "]/g;
 
 function groupWords(html: string): string {
   let result = '';
@@ -305,7 +306,7 @@ function groupWords(html: string): string {
       inWord = true;
     }
     result += match[0];
-    if (/\s$/.test(match[2] ?? '')) {
+    if (/\s$/.test(match[1] ?? '')) {
       result += '</span>';
       inWord = false;
     }
@@ -326,14 +327,15 @@ export function renderSong(song: Song): string {
   // Recalls already expanded in parseSong; chordsheetjs's expandChorusDirective
   // stays off — it replays only the last chorus, ignores `{chorus: Label}`.
   const html = new HtmlDivFormatter().format(song);
-  const grouped = groupWords(html);
   // COLUMN hardcodes HtmlDivFormatter's div nesting: a chordsheetjs bump that
-  // changes it would match nothing and silently drop word grouping altogether.
-  // Grouping always inserts a span, so an untouched string means zero matches.
-  if (grouped === html && hasColumns(song)) {
-    throw new Error('groupWords matched no columns — HtmlDivFormatter markup changed');
+  // changes it for some columns would silently leave them out of word grouping.
+  // One that renames `column` itself leaves none to count, so ask the song.
+  const grouped = html.match(COLUMN)?.length ?? 0;
+  const total = html.match(COLUMN_START)?.length ?? 0;
+  if (grouped !== total || (total === 0 && hasColumns(song))) {
+    throw new Error('groupWords missed a column — HtmlDivFormatter markup changed');
   }
-  return grouped;
+  return groupWords(html);
 }
 
 interface RenderedSheet {
@@ -341,11 +343,33 @@ interface RenderedSheet {
   key?: string | undefined;
 }
 
+// chordsheetjs spells a transposed key by direction, sharp going up and flat
+// going down, so some land in a key full of Cb and Fb, or B# and E#.
+// Each such key, with the accidental that spells its practical twin.
+const RESPELL: Record<string, '#' | 'b'> = {
+  'C#': 'b',
+  'D#': 'b',
+  'G#': 'b',
+  'A#': 'b',
+  'A#m': 'b',
+  Gb: '#',
+  Dbm: '#',
+  Ebm: '#',
+  Gbm: '#',
+  Abm: '#',
+};
+
+function transposeSong(song: Song, semitones: number): Song {
+  const transposed = song.transpose(semitones, { normalizeChordSuffix: true });
+  const accidental = RESPELL[transposed.key ?? ''];
+  return accidental
+    ? song.transpose(semitones, { accidental, normalizeChordSuffix: true })
+    : transposed;
+}
+
 export function renderTransposed(source: string, semitones: number): RenderedSheet {
   let song = parseSong(source);
-  if (semitones !== 0) {
-    song = song.transpose(semitones, { normalizeChordSuffix: true });
-  }
+  if (semitones !== 0) song = transposeSong(song, semitones);
   return { html: renderSong(song), key: song.key ?? undefined };
 }
 
