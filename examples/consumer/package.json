@@ -9,6 +9,6 @@
     "preview": "cantare preview"
   },
   "dependencies": {
-    "cantare": "github:fancysnake/cantare#v2.0.0"
+    "cantare": "github:fancysnake/cantare#v2.1.0"
   }
 }
