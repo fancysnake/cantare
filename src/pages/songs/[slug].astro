@@ -289,6 +289,17 @@ const initialDiagrams = chordNames.flatMap((name) => {
         applyFocus();
       });
 
+      // The toolbar wraps, so its height is measured, not fixed in CSS.
+      const toolbar = document.querySelector<HTMLElement>('.song-toolbar');
+      if (toolbar) {
+        new ResizeObserver(() => {
+          document.documentElement.style.setProperty(
+            '--song-toolbar-height',
+            `${toolbar.offsetHeight}px`,
+          );
+        }).observe(toolbar);
+      }
+
       document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || !focusOn) return;
         // An open chord popover claims the first Escape press.
@@ -384,13 +395,7 @@ const initialDiagrams = chordNames.flatMap((name) => {
         fitSheet();
       };
 
-      // True while focus mode is holding multi-column on. Such a switch is the
-      // page's doing, not the reader's, so it neither persists nor outlives
-      // focus mode — otherwise one glance at focus mode leaves every later song
-      // in column view with focus long gone.
-      let forcedByFocus = false;
-
-      const applyMode = (persist = true) => {
+      const applyMode = () => {
         if (multi) {
           document.documentElement.dataset.sheetMode = 'multi';
           const strip = document.querySelector<HTMLDetailsElement>('.chord-strip');
@@ -399,7 +404,7 @@ const initialDiagrams = chordNames.flatMap((name) => {
         } else {
           delete document.documentElement.dataset.sheetMode;
         }
-        if (persist) localStorage.setItem('sheet-mode', multi ? 'multi' : 'single');
+        localStorage.setItem('sheet-mode', multi ? 'multi' : 'single');
         modeToggle.textContent = multi ? '▤' : '▥';
         modeToggle.setAttribute('aria-pressed', String(multi));
         modeToggle.setAttribute('aria-label', multi ? t.viewSingle : t.viewMulti);
@@ -408,7 +413,6 @@ const initialDiagrams = chordNames.flatMap((name) => {
 
       modeToggle.addEventListener('click', () => {
         multi = !multi;
-        forcedByFocus = false;
         applyMode();
       });
 
@@ -420,34 +424,13 @@ const initialDiagrams = chordNames.flatMap((name) => {
       // Transposing replaces the sheet markup; refit the new content.
       document.addEventListener('song:rerendered', refit);
       // Focus mode moves the viewport's top edge; chord visibility changes
-      // line widths — both need a refit. Focus mode also borrows multi-column
-      // for as long as it lasts, and hands it back on the way out.
-      new MutationObserver((mutations) => {
-        const focusChanged = mutations.some((m) => m.attributeName === 'data-focus');
-        const focusOn = document.documentElement.dataset.focus === 'on';
-        if (focusChanged && focusOn && !multi) {
-          multi = true;
-          forcedByFocus = true;
-          applyMode(false);
-        } else if (focusChanged && !focusOn && forcedByFocus) {
-          multi = false;
-          forcedByFocus = false;
-          applyMode(false);
-        } else {
-          refit();
-        }
-      }).observe(document.documentElement, {
+      // line widths — both need a refit.
+      new MutationObserver(refit).observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['data-focus', 'data-chords'],
       });
 
-      // Focus restored from storage is set before first paint, so the observer
-      // above never sees it — borrow multi-column here as a live toggle would.
-      if (document.documentElement.dataset.focus === 'on' && !multi) {
-        multi = true;
-        forcedByFocus = true;
-      }
-      applyMode(!forcedByFocus);
+      applyMode();
       modeToggle.hidden = false;
     }
   </script>
