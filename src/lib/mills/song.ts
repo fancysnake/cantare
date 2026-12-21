@@ -145,6 +145,7 @@ export function isTrailing(song: Song): boolean {
 
 const OPENING_BRACKET = /[([{]$/;
 const CLOSING_BRACKETS = /[)\]}]+$/;
+const BRACKET_PAIR = /\([^()]*\)|\[[^[\]]*\]|\{[^{}]*\}/g;
 const PUNCTUATION = /^[^\p{L}\p{N}\s]+$/u;
 
 // In a trailing chord run, brackets and punctuation enclose chords rather than
@@ -202,7 +203,7 @@ function chordRun(line: Line): Line['items'] {
     if (copy instanceof ChordLyricsPair) {
       const lyrics = (copy.lyrics ?? '').trim();
       if (lyrics !== '' && !PUNCTUATION.test(lyrics.replaceAll(/\s+/g, ''))) {
-        copy.lyrics = CLOSING_BRACKETS.exec(lyrics)?.[0] ?? '';
+        copy.lyrics = CLOSING_BRACKETS.exec(lyrics.replaceAll(BRACKET_PAIR, ''))?.[0] ?? '';
       }
     }
     return copy;

@@ -177,6 +177,16 @@ const bracketAfterWord = [
 ].join('\n');
 assert.equal(words(bracketAfterWord).join(' ').match(/[()]/g)?.join(''), '()()');
 
+// A bracket pair that opens and closes inside the dropped words leaves no closer behind:
+// only the pair of the first section remains.
+assert.equal(
+  words(bracketAfterWord.replace('one ([Bm]two) [E]', 'one [Bm](two) [E]'))
+    .join(' ')
+    .match(/[()]/g)
+    ?.join(''),
+  '()',
+);
+
 // A run of beat slashes between chords is replayed whole, however many there are.
 const slashes = (first: string): string =>
   [
