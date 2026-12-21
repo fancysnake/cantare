@@ -71,7 +71,8 @@ function expandChorusRecalls(song: Song): Song {
     if (line.items.some((item) => item instanceof Tag && item.name === CHORUS)) {
       const label = recallLabel(line);
       const target =
-        (label && blocks.findLast((b) => b.label === label)) ?? blocks[blocks.length - 1];
+        (label ? blocks.findLast((b) => b.label === label) : undefined) ??
+        blocks[blocks.length - 1];
       if (target) {
         line.type = CHORUS;
         for (const source of target.lines) {

@@ -47,15 +47,20 @@ run = "aube run format"
 description = "Type-check templates with astro check"
 run = "aube run check"
 
+[tasks.test]
+description = "Run the *.check.ts tests under src/lib with Node's test runner; fails under 100% line coverage of src/lib"
+# Left out, since plain Node cannot load them: inits and links/config need Vite's
+# virtual config module and import.meta.env; links/chords imports JSON with no
+# import attribute.
+run = "node --test --experimental-test-coverage --test-coverage-include-all --test-coverage-lines=100 --test-coverage-include='src/lib/**/*.ts' --test-coverage-exclude='**/*.check.ts' --test-coverage-exclude='src/lib/inits/**' --test-coverage-exclude='src/lib/links/config/**' --test-coverage-exclude='src/lib/links/chords/**' 'src/lib/**/*.check.ts'"
+
+[tasks."test:mutation"]
+description = "Mutation-test src/lib/mills and src/lib/pacts with Stryker; fails under a mutation score of 85; the HTML report lands in reports/mutation/"
+run = "stryker run"
+
 [tasks."song:check"]
-description = "Assert the word-grouping rules in src/lib/mills/song.ts, songbook matching, site config validation, the lint layer rules and `cantare check` over the demo songs"
-run = [
-  "node src/lib/mills/song.check.ts",
-  "node src/lib/mills/songbook.check.ts",
-  "node src/lib/mills/config.check.ts",
-  "node layers.check.ts",
-  "node bin/cantare.js check songs",
-]
+description = "Assert the lint layer rules and run `cantare check` over the demo songs"
+run = ["node layers.check.ts", "node bin/cantare.js check songs"]
 
 [tasks."site:serve"]
 description = "Serve the docs at http://localhost:8000"
@@ -66,11 +71,13 @@ description = "Build the docs, failing on a broken link"
 run = "mkdocs build --strict --site-dir ${SITE_DIR:-site}"
 
 [tasks.fullcheck]
-description = "The gate before a commit: deps, lint, types, song rules, sub-path build, docs"
+description = "The gate before a commit: deps, lint, types, tests, mutation tests, song rules, sub-path build, docs"
 run = [
   "aube install --frozen-lockfile",
   { task = "lint" },
   { task = "check" },
+  { task = "test" },
+  { task = "test:mutation" },
   { task = "song:check" },
   { task = "build:demo" },
   { task = "site:check" },
