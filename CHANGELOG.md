@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning].
 
 ## [Unreleased]
 
+### Added
+
+- **A trailing song writes shared chords once.** Sections with the same
+  `pattern` attribute, `{start_of_verse: pattern="A"}`, take their chords line
+  by line from the first of them; `cantare check` counts those lines as chorded.
+
 ### Changed
 
 - **In focus mode the song toolbar stays at the top of the screen while a song

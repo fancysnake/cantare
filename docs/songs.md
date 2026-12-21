@@ -68,6 +68,31 @@ Notes:
   Those chords render on the lyric line rather than in a row above it, and are
   still real chords — transposition and diagrams work as usual.
 
+  In a trailing song, verses that share their chords need them written once.
+  Give the sections the same `pattern`:
+
+  ```text
+  {start_of_verse: pattern="A"}
+  Hello, darkness, my old friend	[Bm] [E]
+  I've come to talk with you again	[D]
+  {end_of_verse}
+
+  {start_of_verse: pattern="A"}
+  In restless dreams, I walked alone
+  Narrow streets of cobblestone
+  {end_of_verse}
+  ```
+
+  The first section of a pattern sets the chords. In each later section of that
+  pattern, a line without chords takes the chords of the line at the same
+  position: the first line from the first line, the second from the second. A
+  line with its own chords keeps them. `pattern` works on any section, a chorus
+  or a bridge too, and combines with a label:
+  `{start_of_verse: label="Verse 2" pattern="A"}`.
+
+  `pattern` is a cantare attribute, not part of ChordPro: other ChordPro
+  programs show the later sections without chords.
+
 ## Check the songs
 
 ```sh
