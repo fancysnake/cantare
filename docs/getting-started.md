@@ -31,6 +31,8 @@ The CLI:
 | `cantare preview`          | Serve the production build                         |
 | `cantare check [songsDir]` | [Check the songs](songs.md#check-the-songs)        |
 
+The dev server reloads the page when you add, change or delete a `.cho` file.
+
 Options: `-c, --config <file>` (defaults to `./cantare.config.json`, falling
 back to the engine's bundled config) and `-o, --out <dir>` (defaults to
 `./dist`). Engine updates arrive by re-installing the dependency — no code to

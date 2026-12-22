@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning].
 
 ## [Unreleased]
 
+### Fixed
+
+- **`cantare dev` reloads when a song file changes.** A `.cho` file that was
+  added, changed or deleted showed only after a restart of the server.
+
 ## [2.1.0] - 2026-12-21
 
 ### Added
