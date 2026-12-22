@@ -228,6 +228,31 @@ await test('a [:] mark stops at the end of its section and needs chords on its l
   assert.deepEqual(chords(scoped.replace('{chord_style: trailing}', '')), ['Em', ':', ':']);
 });
 
+await test('a [:] mark works in a song without sections', () => {
+  const loose = ['{chord_style: trailing}', 'one [Em] [:]', 'two', 'three'].join('\n');
+  assert.deepEqual(chords(loose), ['Em', 'Em', 'Em']);
+  assert.deepEqual(chordlessLines(loose), []);
+});
+
+await test('a line without chords in the first section does not block the repeated run', () => {
+  const intro = [
+    '{chord_style: trailing}',
+    '{sov pattern="A"}',
+    'intro',
+    'one [C] [:]',
+    'two',
+    '{eov}',
+    '{sov pattern="A"}',
+    'a',
+    'b',
+    'c',
+    'd',
+    '{eov}',
+  ].join('\n');
+  assert.deepEqual(chords(intro), ['C', 'C', 'C', 'C', 'C', 'C']);
+  assert.deepEqual(chordlessLines(intro), [3]);
+});
+
 await test('a run that opens with a bracket keeps it when replayed', () => {
   const bracketFirst = twoSections('B', ['one\t([Bm]) [E]'], ['two']);
   assert.deepEqual(words(bracketFirst), ['one', '()', '', 'two', '()', '']);

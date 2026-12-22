@@ -109,7 +109,7 @@ Notes:
   ```
 
   Each later line of the section without chords takes the chords of the marked
-  line. The mark stops at the end of its section and needs no `pattern`. With a
+  line. The mark stops at the end of its section, or at the end of the song when the song has no sections, and needs no `pattern`. With a
   `pattern`, a later section that is longer than the first takes the marked
   chords on its extra lines too. A line with its own chords keeps them, and a
   new `[:]` takes over for the rest of its section.

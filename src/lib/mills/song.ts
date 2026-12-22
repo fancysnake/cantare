@@ -243,7 +243,8 @@ function takeRepeatMark(line: Line): boolean {
 }
 
 // Each `{start_of_*}` section: its `pattern` attribute, and its lines that
-// carry lyrics or a chord mark, in order.
+// carry lyrics or a chord mark, in order. Lines outside any section form a
+// section of their own, with no pattern.
 function sections(lines: Line[]): { name: string | undefined; rows: Line[] }[] {
   const found: { name: string | undefined; rows: Line[] }[] = [];
   let open: Line[] | undefined;
@@ -255,7 +256,11 @@ function sections(lines: Line[]): { name: string | undefined; rows: Line[] }[] {
     } else if (tag?.name.startsWith('end_of_')) {
       open = undefined;
     } else if (isSung(line) || line.items.some(isMarked)) {
-      open?.push(line);
+      if (!open) {
+        open = [];
+        found.push({ name: undefined, rows: open });
+      }
+      open.push(line);
     }
   }
   return found;
@@ -272,19 +277,25 @@ function sections(lines: Line[]): { name: string | undefined; rows: Line[] }[] {
 // Lines are changed in place, never added, so line numbers stay the file's.
 function replayChordPatterns(song: Song): Song {
   if (!isTrailing(song)) return song;
-  const patterns = new Map<string, { runs: Line['items'][]; repeat: Line['items'] | undefined }>();
+  const patterns = new Map<
+    string,
+    { runs: (Line['items'] | undefined)[]; repeat: Line['items'] | undefined }
+  >();
   for (const { name, rows } of sections(song.lines)) {
     const recorded = name === undefined ? undefined : patterns.get(name);
     let repeat: Line['items'] | undefined;
-    rows.forEach((line, position) => {
+    const runs = rows.map((line, position) => {
       const repeats = takeRepeatMark(line);
       if (!line.items.some(isMarked)) {
-        appendChordRun(line, repeat ?? recorded?.runs[position] ?? recorded?.repeat);
-      } else if (repeats) {
-        repeat = chordRun(line);
+        const run = repeat ?? recorded?.runs[position] ?? recorded?.repeat;
+        appendChordRun(line, run);
+        return run;
       }
+      const run = chordRun(line);
+      if (repeats) repeat = run;
+      return run;
     });
-    if (name !== undefined && !recorded) patterns.set(name, { runs: rows.map(chordRun), repeat });
+    if (name !== undefined && !recorded) patterns.set(name, { runs, repeat });
   }
   return song;
 }
