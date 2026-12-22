@@ -229,44 +229,62 @@ function appendChordRun(line: Line, run: Line['items'] = []): void {
   line.items.push(...run.map((item) => item.clone()));
 }
 
-// The lines of each `{start_of_*: pattern="…"}` section that carry lyrics or a
-// chord mark, in order.
-function patternSections(lines: Line[]): { name: string; rows: Line[] }[] {
-  const sections: { name: string; rows: Line[] }[] = [];
+const REPEAT_MARK = ':';
+
+// Removes the `[:]` mark of a line, which the parser reads as a chord; true
+// when the line had one.
+function takeRepeatMark(line: Line): boolean {
+  const at = line.items.findIndex(
+    (item) => item instanceof ChordLyricsPair && item.chords.trim() === REPEAT_MARK,
+  );
+  if (at === -1) return false;
+  line.items.splice(at, 1);
+  return true;
+}
+
+// Each `{start_of_*}` section: its `pattern` attribute, and its lines that
+// carry lyrics or a chord mark, in order.
+function sections(lines: Line[]): { name: string | undefined; rows: Line[] }[] {
+  const found: { name: string | undefined; rows: Line[] }[] = [];
   let open: Line[] | undefined;
   for (const line of lines) {
     const tag = line.items.find((item): item is Tag => item instanceof Tag);
     if (tag?.name.startsWith('start_of_')) {
-      const name = tag.attributes.pattern;
-      open = name === undefined ? undefined : [];
-      if (name !== undefined && open) sections.push({ name, rows: open });
+      open = [];
+      found.push({ name: tag.attributes.pattern, rows: open });
     } else if (tag?.name.startsWith('end_of_')) {
       open = undefined;
     } else if (isSung(line) || line.items.some(isMarked)) {
       open?.push(line);
     }
   }
-  return sections;
+  return found;
 }
 
-// `{start_of_verse: pattern="A"}` in a trailing song: the first section of a
-// pattern keeps the chord run of each of its lines; in a later section of that
-// pattern, a line with no chord of its own gets the run of the line at the same
-// position. ChordPro's own recall (`cc` and `[^]`) needs one mark per chord, so
-// this is an attribute ChordPro does not have. Lines are changed in place, never
-// added, so line numbers stay the file's.
+// Chord recall in a trailing song. ChordPro's own recall (`cc` and `[^]`) needs
+// one mark per chord, so neither form is ChordPro's.
+// - `[:]` on a line with chords: each later line of the section with no chord
+//   of its own gets that line's run.
+// - `{start_of_verse: pattern="A"}`: the first section of a pattern keeps the
+//   run of each of its lines. In a later section of that pattern, a line with no
+//   chord of its own gets the run of the line at the same position; past the
+//   first section's length, the run its last `[:]` set.
+// Lines are changed in place, never added, so line numbers stay the file's.
 function replayChordPatterns(song: Song): Song {
   if (!isTrailing(song)) return song;
-  const patterns = new Map<string, Line['items'][]>();
-  for (const { name, rows } of patternSections(song.lines)) {
-    const recorded = patterns.get(name);
-    if (!recorded) {
-      patterns.set(name, rows.map(chordRun));
-      continue;
-    }
+  const patterns = new Map<string, { runs: Line['items'][]; repeat: Line['items'] | undefined }>();
+  for (const { name, rows } of sections(song.lines)) {
+    const recorded = name === undefined ? undefined : patterns.get(name);
+    let repeat: Line['items'] | undefined;
     rows.forEach((line, position) => {
-      if (!line.items.some(isMarked)) appendChordRun(line, recorded[position]);
+      const repeats = takeRepeatMark(line);
+      if (!line.items.some(isMarked)) {
+        appendChordRun(line, repeat ?? recorded?.runs[position] ?? recorded?.repeat);
+      } else if (repeats) {
+        repeat = chordRun(line);
+      }
     });
+    if (name !== undefined && !recorded) patterns.set(name, { runs: rows.map(chordRun), repeat });
   }
   return song;
 }

@@ -90,8 +90,32 @@ Notes:
   or a bridge too, and combines with a label:
   `{start_of_verse: label="Verse 2" pattern="A"}`.
 
-  `pattern` is a cantare attribute, not part of ChordPro: other ChordPro
-  programs show the later sections without chords.
+  When every line of a section has the same chords, write them on one line and
+  end that line with `[:]`:
+
+  ```text
+  {start_of_verse: pattern="B"}
+  What shall we do with a drunken sailor	[Dm] [C] [Dm] [:]
+  What shall we do with a drunken sailor
+  Early in the morning
+  {end_of_verse}
+
+  {start_of_verse: pattern="B"}
+  Shave his belly with a rusty razor
+  Shave his belly with a rusty razor
+  Shave his belly with a rusty razor
+  Early in the morning
+  {end_of_verse}
+  ```
+
+  Each later line of the section without chords takes the chords of the marked
+  line. The mark stops at the end of its section and needs no `pattern`. With a
+  `pattern`, a later section that is longer than the first takes the marked
+  chords on its extra lines too. A line with its own chords keeps them, and a
+  new `[:]` takes over for the rest of its section.
+
+  `pattern` and `[:]` belong to cantare, not to ChordPro: other ChordPro
+  programs show the later lines without chords, and `[:]` as a chord named `:`.
 
 ## Check the songs
 

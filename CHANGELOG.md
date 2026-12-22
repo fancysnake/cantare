@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning].
 
 ## [Unreleased]
 
+### Added
+
+- **A trailing song writes one chord run for a whole section.** A line that
+  ends its chords with `[:]` gives them to each later line of the section that
+  has none. With `pattern`, the later sections take them on every line, however
+  many lines they have.
+
 ## [2.1.0] - 2026-12-21
 
 ### Added
