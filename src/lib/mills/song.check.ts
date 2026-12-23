@@ -194,6 +194,65 @@ await test('a later section of a pattern takes the chord run of the first, line 
   assert.deepEqual(chordlessLines(patterned.replace('{chord_style: trailing}', '')), [7, 9, 12]);
 });
 
+await test('a line marked [:] gives its chord run to the chordless lines after it', () => {
+  // In its own section, and in a later section of its pattern past the first
+  // section's length. A line with its own chords keeps them; a later mark takes over.
+  const repeated = twoSections(
+    'R',
+    ['one [Em] ([D]) [:]', 'two', 'three [G]'],
+    ['four', 'five', 'six', 'seven', 'eight [C] [:]', 'nine'],
+  );
+  const first = ['Em', 'D', 'Em', 'D', 'G'];
+  assert.deepEqual(chords(repeated), [...first, ...first, 'Em', 'D', 'C', 'C']);
+  assert.deepEqual(words(repeated).slice(0, 4), ['one', '()', 'two', '()']);
+  assert.doesNotMatch(renderSong(parseSong(repeated)), />:</);
+  assert.deepEqual(chordlessLines(repeated), []);
+});
+
+await test('a [:] mark stops at the end of its section and needs chords on its line', () => {
+  const scoped = [
+    '{chord_style: trailing}',
+    '{sov}',
+    'one [Em] [:]',
+    'two',
+    '{eov}',
+    'three',
+    '{soc}',
+    'four [:]',
+    'five',
+    '{eoc}',
+  ].join('\n');
+  assert.deepEqual(chords(scoped), ['Em', 'Em']);
+  assert.deepEqual(chordlessLines(scoped), [6, 8, 9]);
+  // An inline song shows the mark as the chord the parser reads.
+  assert.deepEqual(chords(scoped.replace('{chord_style: trailing}', '')), ['Em', ':', ':']);
+});
+
+await test('a [:] mark works in a song without sections', () => {
+  const loose = ['{chord_style: trailing}', 'one [Em] [:]', 'two', 'three'].join('\n');
+  assert.deepEqual(chords(loose), ['Em', 'Em', 'Em']);
+  assert.deepEqual(chordlessLines(loose), []);
+});
+
+await test('a line without chords in the first section does not block the repeated run', () => {
+  const intro = [
+    '{chord_style: trailing}',
+    '{sov pattern="A"}',
+    'intro',
+    'one [C] [:]',
+    'two',
+    '{eov}',
+    '{sov pattern="A"}',
+    'a',
+    'b',
+    'c',
+    'd',
+    '{eov}',
+  ].join('\n');
+  assert.deepEqual(chords(intro), ['C', 'C', 'C', 'C', 'C', 'C']);
+  assert.deepEqual(chordlessLines(intro), [3]);
+});
+
 await test('a run that opens with a bracket keeps it when replayed', () => {
   const bracketFirst = twoSections('B', ['one\t([Bm]) [E]'], ['two']);
   assert.deepEqual(words(bracketFirst), ['one', '()', '', 'two', '()', '']);

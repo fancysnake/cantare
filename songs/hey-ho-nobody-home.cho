@@ -1,0 +1,24 @@
+{title: Hey, Ho, Nobody Home}
+{artist: Traditional}
+{album: Traditional Rounds}
+{meta: language English}
+{key: Dm}
+{meta: tags round, traditional, folk}
+{chord_style: trailing}
+{copyright: Traditional English round, printed in Pammelia (1609), with the Cheshire souling song from English County Songs (1893). Public domain.}
+
+{start_of_verse: pattern="round"}
+Hey, ho, nobody home	[Dm] [C] [Dm] [:]
+Meat nor drink nor money have I none
+Yet will I be merry
+Hey, ho, nobody home
+{end_of_verse}
+
+{start_of_verse: pattern="round"}
+A soul, a soul, a soul cake
+Please, good missus, a soul cake
+An apple, a pear, a plum or a cherry
+Any good thing to make us all merry
+One for Peter, two for Paul
+Three for Him who made us all
+{end_of_verse}
