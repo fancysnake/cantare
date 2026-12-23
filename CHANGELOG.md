@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning].
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-23
+
 ### Added
 
 - **A trailing song writes one chord run for a whole section.** A line that
@@ -334,7 +336,8 @@ toggle away.
 
 <!-- Versions -->
 
-[unreleased]: https://github.com/fancysnake/cantare/compare/v2.1.0...HEAD
+[unreleased]: https://github.com/fancysnake/cantare/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/fancysnake/cantare/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/fancysnake/cantare/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/fancysnake/cantare/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/fancysnake/cantare/compare/v1.0.0...v1.1.0
