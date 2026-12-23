@@ -1,12 +1,12 @@
 [tools]
 # workflow: mise installs aube only if its release was built by one of these
 # workflows. Keep it; update the names if aube renames its release workflow.
-aube = { version = "2.11.3", workflow = [
+aube = { version = "2.12.0", workflow = [
   "release-plz.yml@refs/heads/main",
   "release.yml@refs/heads/main",
 ] }
 node = "26.15.0"
-pipx = "1.21.4"
+pipx = "1.21.5"
 # --include-deps: the `mkdocs` binary belongs to a dependency, not to
 # mkdocs-material itself, and pipx will not expose it otherwise. uvx = false
 # because mise prefers uvx wherever `uv` is installed, and there
