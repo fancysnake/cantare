@@ -13,7 +13,7 @@ for a copy-paste starter.
   "private": true,
   "type": "module",
   "scripts": { "build": "cantare build ./songs" },
-  "dependencies": { "cantare": "github:fancysnake/cantare#v2.2.0" }
+  "dependencies": { "cantare": "github:fancysnake/cantare#v2.2.1" }
 }
 ```
 
@@ -31,6 +31,8 @@ The CLI:
 | `cantare preview`          | Serve the production build                         |
 | `cantare check [songsDir]` | [Check the songs](songs.md#check-the-songs)        |
 
+The dev server reloads the page when you add, change or delete a `.cho` file.
+
 Options: `-c, --config <file>` (defaults to `./cantare.config.json`, falling
 back to the engine's bundled config) and `-o, --out <dir>` (defaults to
 `./dist`). Engine updates arrive by re-installing the dependency — no code to
@@ -45,7 +47,7 @@ writes the commit into `package-lock.json`, and reuses that commit forever.
 So pin the tag you want and treat it as the version:
 
 ```json
-{ "dependencies": { "cantare": "github:fancysnake/cantare#v2.2.0" } }
+{ "dependencies": { "cantare": "github:fancysnake/cantare#v2.2.1" } }
 ```
 
 Leave the ref off and you are not on the latest engine, you are on whatever
