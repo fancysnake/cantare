@@ -34,7 +34,11 @@ markdown_extensions:
   # cannot drift. base_path is the repo root, which is where mkdocs runs.
   - pymdownx.snippets: { base_path: ['.'], check_paths: true }
 
-# --strict only fails on broken *pages* by default; anchors are how the
+# strict sits here and not on the command line, so serving the site fails on
+# a broken link as building it does.
+strict: true
+
+# strict only fails on broken *pages* by default; anchors are how the
 # cross-references between these files actually break.
 validation:
   anchors: warn
