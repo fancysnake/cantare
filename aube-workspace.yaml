@@ -1,2 +1,10 @@
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true
+
+# Stryker imports typescript without declaring it. Declaring it as a peer
+# links Stryker to this project's typescript instead of whichever copy the
+# shared store hoisted last.
+packageExtensions:
+  '@stryker-mutator/core':
+    peerDependencies:
+      typescript: '*'

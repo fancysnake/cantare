@@ -32,10 +32,10 @@ importers:
         version: 0.6.0
       '@stryker-mutator/core':
         specifier: ^10.1.1
-        version: 10.1.1(@types/node@26.6.12)
+        version: 10.1.1(@types/node@26.6.12)(typescript@6.0.3)
       '@stryker-mutator/tap-runner':
         specifier: ^10.1.1
-        version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@26.6.12))
+        version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@26.6.12)(typescript@6.0.3))
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -1417,6 +1417,8 @@ packages:
     resolution: {integrity: sha512-4xJAOCw9utJMLyrTk9gINi434tBxnyuwt8lU/InyoKagKd2/zh/2ui7ncWoD0qZeJrxClYzblg8iUh5ewBAB3Q==}
     engines: {node: '>=22.0.0'}
     hasBin: true
+    peerDependencies:
+      typescript: '*'
 
   '@stryker-mutator/instrumenter@10.1.1':
     resolution: {integrity: sha512-Vyude2i8LhDciLV1q6J55KtdA7gZpRuMfZcBcmWV6hLHAvWocoPKnCKc5BlZt1mwGWkX3Olc0457I7Ue6F1WEg==}
@@ -4038,7 +4040,7 @@ snapshots:
       tslib: 2.8.1
       typed-inject: 5.0.0
 
-  '@stryker-mutator/core@10.1.1(@types/node@26.6.12)':
+  '@stryker-mutator/core@10.1.1(@types/node@26.6.12)(typescript@6.0.3)':
     dependencies:
       '@inquirer/prompts': 8.8.2(@types/node@26.6.12)
       '@stryker-mutator/api': 10.1.1
@@ -4066,6 +4068,7 @@ snapshots:
       tslib: 2.8.1
       typed-inject: 5.0.0
       typed-rest-client: 2.3.1
+      typescript: 6.0.3
     transitivePeerDependencies:
       - '@types/node'
 
@@ -4086,10 +4089,10 @@ snapshots:
       tslib: 2.8.1
       weapon-regex: 2.0.6
 
-  '@stryker-mutator/tap-runner@10.1.1(@stryker-mutator/core@10.1.1(@types/node@26.6.12))':
+  '@stryker-mutator/tap-runner@10.1.1(@stryker-mutator/core@10.1.1(@types/node@26.6.12)(typescript@6.0.3))':
     dependencies:
       '@stryker-mutator/api': 10.1.1
-      '@stryker-mutator/core': 10.1.1(@types/node@26.6.12)
+      '@stryker-mutator/core': 10.1.1(@types/node@26.6.12)(typescript@6.0.3)
       '@stryker-mutator/util': 10.1.1
       glob: 13.0.7
       tap-parser: 17.0.0
