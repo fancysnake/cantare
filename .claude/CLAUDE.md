@@ -30,6 +30,8 @@ The docs are the only Python in the repo: MkDocs Material via mise's pipx backen
 
 `.github/workflows/pages.yml` publishes to GitHub Pages on push to main: docs at `cantare.fancysnake.dev` (`mise run site:check` with `SITE_DIR=_site`), the repo's own songbook built with `CANTARE_BASE=/demo` and moved to `_site/demo`. `docs/CNAME` holds the custom domain. Actions are pinned to commit SHAs; Renovate bumps them.
 
+`.github/workflows/exemplar.yml` checks the repo against the shared standards of [exemplar](https://github.com/fancysnake/exemplar), by the variants picked in `exemplar.toml`. The workflow file must equal the standard's byte for byte except for the pinned commit, so oxfmt ignores it; Renovate bumps the pin in a PR of its own.
+
 Dev server serves Pagefind index from **last build** — run `mise run build` after adding songs to make them searchable in dev.
 
 ## Two usage paths

@@ -26,6 +26,11 @@
       "matchCurrentVersion": "/^0\\./",
       "matchUpdateTypes": ["minor"],
       "groupName": null
+    },
+    {
+      "description": "A new exemplar release can open checklist items, so it gets its own PR",
+      "matchPackageNames": ["fancysnake/exemplar"],
+      "groupName": null
     }
   ]
 }

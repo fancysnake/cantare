@@ -3,7 +3,14 @@
   "singleQuote": true,
   "printWidth": 100,
   "astro": true,
-  "ignorePatterns": ["dist", "site", ".astro", "aube-lock.yaml", "songs"],
+  "ignorePatterns": [
+    "dist",
+    "site",
+    ".astro",
+    "aube-lock.yaml",
+    "songs",
+    ".github/workflows/exemplar.yml"
+  ],
   "sortImports": {
     "groups": [
       "type-import",
