@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "tap",
-  "plugins": ["@stryker-mutator/tap-runner"],
+  "plugins": ["./node_modules/@stryker-mutator/tap-runner/dist/src/index.js"],
   "tap": { "testFiles": ["src/lib/**/*.check.ts"] },
   "mutate": ["src/lib/{mills,pacts}/**/*.ts", "!src/lib/**/*.check.ts", "!src/lib/mills/i18n.ts"],
   "ignorePatterns": ["dist", "site"],
