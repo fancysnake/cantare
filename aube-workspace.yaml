@@ -1,2 +1,8 @@
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true
+
+# Stryker imports typescript without declaring it. In aube's shared store,
+# on by default outside CI, that import resolves to the typescript another
+# project on the machine hoisted last. A store per project, as CI has, hoists
+# this lockfile's typescript.
+enableGlobalVirtualStore: false
