@@ -67,7 +67,7 @@ run = "mkdocs serve"
 
 [tasks."site:check"]
 description = "Build the docs, failing on a broken link"
-run = "mkdocs build --strict --site-dir ${SITE_DIR:-site}"
+run = "mkdocs build --site-dir ${SITE_DIR:-site}"
 
 [tasks.fullcheck]
 description = "The gate before a commit: deps, lint, types, tests, mutation tests, song rules, sub-path build, docs"

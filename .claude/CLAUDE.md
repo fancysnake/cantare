@@ -15,7 +15,7 @@ mise run lint      # oxlint (strict, type-aware) + oxfmt check
 mise run format    # oxfmt write
 mise run check     # astro check (type-checks .astro templates)
 mise run site:serve # MkDocs docs at http://localhost:8000
-mise run site:check # mkdocs build --strict (fails on a broken link or anchor); SITE_DIR overrides the output dir
+mise run site:check # mkdocs build, strict via mkdocs.yml (fails on a broken link or anchor); SITE_DIR overrides the output dir
 mise run test      # node --test over src/lib/**/*.check.ts and layers.check.ts, the GLIMPSE layer lint rules; fails under 100% line coverage of src/lib (inits and links/config excluded: plain Node cannot load them)
 mise run test:mutation # Stryker over mills and pacts, i18n.ts excluded; fails under a mutation score of 85; HTML report in reports/mutation/
 mise run song:check # runs `cantare check` over the demo songs

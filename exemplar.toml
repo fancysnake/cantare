@@ -3,5 +3,7 @@ docs = "mkdocs-mise"
 framework = "astro"
 lang = "node"
 lint = "oxlint"
+# The one owner variant needs a pyproject.toml, which this repo lacks.
 owner = "none"
+# The mise-python variant needs Renovate to update Python, and renovate.json turns that off.
 renovate = "aube"
